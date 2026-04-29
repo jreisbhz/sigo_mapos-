@@ -1,0 +1,2 @@
+codigo_fipe,tipo_veiculo,codigo_marca,marca,codigo_modelo,modelo,ano_modelo,combustivel,sigla_combustivel,ativo,observacao
+001004-9,VEICULO,59,HONDA,5940,CIVIC SEDAN LX 1.7 16V AUT. 4P,2006,GASOLINA,G,1,Exemplo de linha para importacao inicial

@@ -1,0 +1,3959 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPOS - Oficina J.Reis</title>
+  <style>
+    :root {
+      --primary: #3c8dbc;
+      --primary-dark: #367fa9;
+      --success: #00a65a;
+      --warning: #f39c12;
+      --danger: #dd4b39;
+      --bg: #ecf0f5;
+      --card: #ffffff;
+      --text: #444;
+      --muted: #777;
+      --border: #d2d6de;
+      --sidebar: #222d32;
+      --sidebar-hover: #1e282c;
+      --sidebar-active: #1a2226;
+      --sidebar-text: #b8c7ce;
+      --sidebar-head: #4b646f;
+      --radius: 4px;
+      --shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+      --font: "Source Sans Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      grid-template-rows: 50px 1fr;
+      grid-template-areas:
+        "top top"
+        "side main";
+    }
+
+    .topbar {
+      grid-area: top;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .logo b { font-weight: 800; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .bg-success { background: var(--success); }
+    .bg-warning { background: var(--warning); }
+    .bg-danger { background: var(--danger); }
+
+    .sidebar {
+      grid-area: side;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      overflow-y: auto;
+    }
+
+    .user-panel {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      font-size: 14px;
+    }
+
+    .user-panel .name {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .menu-title {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--sidebar-head);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu li a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      padding: 10px 14px;
+      border-left: 3px solid transparent;
+      font-size: 14px;
+    }
+
+    .menu li a:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .menu li a.active {
+      background: var(--sidebar-active);
+      border-left-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .menu small {
+      color: #8aa4af;
+      font-size: 12px;
+    }
+
+    .content {
+      grid-area: main;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 300;
+      color: #2b2b2b;
+    }
+
+    .breadcrumbs {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 3px;
+      font-size: 13px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-default {
+      background: #f4f4f4;
+      border-color: #ddd;
+      color: #444;
+    }
+
+    .btn-default:hover { background: #e7e7e7; }
+
+    .btn-success {
+      background: var(--success);
+      border-color: #008d4c;
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: #c23321;
+      color: #fff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    .small-box {
+      border-radius: var(--radius);
+      color: #fff;
+      padding: 14px;
+      position: relative;
+      box-shadow: var(--shadow);
+      min-height: 104px;
+    }
+
+    .small-box h3 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .small-box p {
+      margin: 8px 0 0;
+      font-size: 14px;
+    }
+
+    .bg-aqua { background: #00c0ef; }
+    .bg-green { background: #00a65a; }
+    .bg-yellow { background: #f39c12; }
+    .bg-red { background: #dd4b39; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(90px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #555;
+      font-weight: 600;
+    }
+
+    .input, .select {
+      height: 34px;
+      border: 1px solid #d2d6de;
+      border-radius: 3px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: #555;
+      background: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 880px;
+    }
+
+    thead th {
+      background: #f9fafc;
+      color: #444;
+      text-align: left;
+      border-bottom: 2px solid #f4f4f4;
+      padding: 10px 8px;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      border-top: 1px solid #f4f4f4;
+      padding: 10px 8px;
+      white-space: nowrap;
+      color: #555;
+    }
+
+    tbody tr:hover td { background: #f9fcff; }
+
+    .label {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .label-warning { background: var(--warning); }
+    .label-primary { background: var(--primary); }
+    .label-success { background: var(--success); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .kpi .name {
+      color: #888;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi .value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .totals-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0f2f5;
+      padding-bottom: 6px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .totals-row strong {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .status-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      padding: 7px 12px;
+      border-radius: 16px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #fff;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .chip-primary { background: var(--primary); }
+    .chip-warning { background: var(--warning); }
+    .chip-success { background: var(--success); }
+    .chip-danger { background: var(--danger); }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+    }
+
+    .timeline-item {
+      border-left: 3px solid var(--primary);
+      padding-left: 10px;
+    }
+
+    .timeline-item .time {
+      font-size: 12px;
+      color: #888;
+      margin-bottom: 4px;
+    }
+
+    .summary-box {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      background: #fafafa;
+      padding: 10px;
+    }
+
+    .summary-box h3 {
+      margin: 0 0 8px;
+      font-size: 13px;
+      color: #555;
+      text-transform: uppercase;
+    }
+
+    .footer {
+      margin-top: 14px;
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 1100px) {
+      .col-3, .col-4, .col-6, .col-8 { grid-column: span 12; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .split-grid { grid-template-columns: 1fr; }
+      .compact-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 50px auto 1fr;
+        grid-template-areas:
+          "top"
+          "side"
+          "main";
+      }
+      .sidebar { max-height: 260px; }
+      .page-title { font-size: 21px; }
+      .kpis { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .compact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="logo"><b>MA</b>POS | Oficina J.Reis</div>
+      <div class="top-actions">
+        <span>OS abertas <span class="badge bg-warning">12</span></span>
+        <span>Hoje <span class="badge bg-success">R$ 2.430,00</span></span>
+        <span>Usuário: Admin</span>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="user-panel">
+        <div class="name">Mecânica J.Reis</div>
+        <div>Status: Online</div>
+      </div>
+
+      <div class="menu-title">Navegação</div>
+      <ul class="menu">
+        <li><a href="#" class="active" data-view="dashboard">Dashboard <small>Resumo</small></a></li>
+        <li><a href="#" data-view="ordem-servico">Ordem de Serviço <small>OS</small></a></li>
+        <li><a href="#" data-view="orcamentos">Orçamentos <small>Pré-OS</small></a></li>
+        <li><a href="#" data-view="clientes">Clientes <small>Cadastro</small></a></li>
+        <li><a href="#" data-view="veiculos">Veículos <small>Frota</small></a></li>
+        <li><a href="#">Produtos/Peças <small>Estoque</small></a></li>
+        <li><a href="#">Serviços <small>Tabela</small></a></li>
+      </ul>
+
+      <div class="menu-title">Financeiro</div>
+      <ul class="menu">
+        <li><a href="#">Contas a Receber <small>Fluxo</small></a></li>
+        <li><a href="#">Contas a Pagar <small>Fluxo</small></a></li>
+        <li><a href="#">Caixa <small>Movimento</small></a></li>
+        <li><a href="#">Relatórios <small>Gerenciais</small></a></li>
+      </ul>
+
+      <div class="menu-title">Configurações</div>
+      <ul class="menu">
+        <li><a href="#" data-view="funcionarios">Funcionários</a></li>
+        <li><a href="#" data-view="fornecedores">Fornecedores</a></li>
+        <li><a href="#">Tabela FIPE</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div id="view-dashboard" class="page-view active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <div class="breadcrumbs">Início / Painel / Visão geral</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary">Nova OS</button>
+            <button class="btn btn-success">Novo Orçamento</button>
+            <button class="btn btn-default">Atualizar</button>
+          </div>
+        </div>
+
+        <section class="row">
+          <div class="col-3">
+            <div class="small-box bg-aqua">
+              <h3>12</h3>
+              <p>Ordens em andamento</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-green">
+              <h3>R$ 18.940</h3>
+              <p>Faturamento no mês</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-yellow">
+              <h3>7</h3>
+              <p>Veículos aguardando peça</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-red">
+              <h3>3</h3>
+              <p>OS críticas hoje</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="row">
+          <div class="col-8">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Ordens de Serviço Recentes</h2>
+                <button class="btn btn-default">Ver Todas</button>
+              </div>
+              <div class="card-body">
+                <div class="filter-grid">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="select">
+                      <option>Todas</option>
+                      <option>Em andamento</option>
+                      <option>Aguardando peça</option>
+                      <option>Concluída</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Placa</label>
+                    <input class="input" placeholder="ABC1D23" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cliente</label>
+                    <input class="input" placeholder="Nome do cliente" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data inicial</label>
+                    <input class="input" placeholder="dd/mm/aaaa" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data final</label>
+                    <input class="input" placeholder="dd/mm/aaaa" />
+                  </div>
+                  <div class="form-group">
+                    <button class="btn btn-primary" style="margin-top: 22px;">Filtrar</button>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top: 12px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>OS</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th>Veículo</th>
+                        <th>Placa</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>#2451</td>
+                        <td>28/04/2026</td>
+                        <td>Expressa Veículos</td>
+                        <td>Astra 2.0</td>
+                        <td>JMD-1241</td>
+                        <td><span class="label label-warning">Aguardando peça</span></td>
+                        <td style="text-align:right;">R$ 1.240,00</td>
+                      </tr>
+                      <tr>
+                        <td>#2450</td>
+                        <td>28/04/2026</td>
+                        <td>Transportadora Minas</td>
+                        <td>Sprinter 313</td>
+                        <td>QWE-3F22</td>
+                        <td><span class="label label-primary">Em andamento</span></td>
+                        <td style="text-align:right;">R$ 2.080,00</td>
+                      </tr>
+                      <tr>
+                        <td>#2448</td>
+                        <td>27/04/2026</td>
+                        <td>João Carlos</td>
+                        <td>Gol G5</td>
+                        <td>HJK-9820</td>
+                        <td><span class="label label-success">Concluída</span></td>
+                        <td style="text-align:right;">R$ 780,00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Indicadores do Dia</h2>
+              </div>
+              <div class="card-body">
+                <div class="kpis">
+                  <div class="kpi">
+                    <div class="name">Entradas</div>
+                    <div class="value">19</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Saídas</div>
+                    <div class="value">11</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Ticket Médio</div>
+                    <div class="value">R$ 812</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Tempo Médio</div>
+                    <div class="value">2,4 dias</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Atalhos</h2>
+              </div>
+              <div class="card-body" style="display: grid; gap: 8px;">
+                <button class="btn btn-default">Cadastrar Cliente</button>
+                <button class="btn btn-default">Cadastrar Veículo</button>
+                <button class="btn btn-default">Lançar Peça no Estoque</button>
+                <button class="btn btn-default">Gerar Relatório Financeiro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-orcamentos" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Orçamentos</h1>
+            <div class="breadcrumbs">Início / Orçamentos / Novo orçamento</div>
+          </div>
+          <div class="actions">
+            <button id="btn-salvar-orc" class="btn btn-success">Salvar Orçamento</button>
+            <button id="btn-converter-os" class="btn btn-primary">Converter em OS</button>
+            <button id="btn-imprimir-orc" class="btn btn-default">Imprimir</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Orçamento</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>Nº Orçamento</label>
+                    <input id="orc-numero" class="input" value="ORC-00068" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data</label>
+                    <input id="orc-data" class="input" value="28/04/2026" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cliente</label>
+                    <input id="orc-cliente" class="input" value="Expressa Veículos" />
+                  </div>
+                  <div class="form-group">
+                    <label>Placa</label>
+                    <input id="orc-placa" class="input" value="JMD-1241" />
+                  </div>
+                  <div class="form-group">
+                    <label>Modelo</label>
+                    <input id="orc-modelo" class="input" value="Astra 2.0" />
+                  </div>
+                  <div class="form-group">
+                    <label>KM Entrada</label>
+                    <input id="orc-km" class="input" value="56.842" />
+                  </div>
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select id="orc-status" class="select">
+                      <option selected>ORCAMENTO</option>
+                      <option>AGUARDANDO</option>
+                      <option>EM_ANDAMENTO</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Mecânico</label>
+                    <input id="orc-mecanico" class="input" value="Carlos Henrique" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Serviços</h2>
+                <div class="actions">
+                  <button id="btn-add-servico" class="btn btn-default">Adicionar Serviço</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Descrição</th>
+                        <th>Horas</th>
+                        <th style="text-align:right;">Valor Unitário</th>
+                        <th style="text-align:right;">Desconto %</th>
+                        <th style="text-align:right;">Total</th>
+                        <th>Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="servicos-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Peças</h2>
+                <div class="actions">
+                  <button id="btn-add-peca" class="btn btn-default">Adicionar Peça</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Descrição</th>
+                        <th>Qtd</th>
+                        <th style="text-align:right;">Valor Unitário</th>
+                        <th style="text-align:right;">Desconto %</th>
+                        <th style="text-align:right;">Total</th>
+                        <th>Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody id="pecas-body"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Totais do Orçamento</h2>
+              </div>
+              <div class="card-body">
+                <div class="totals-list">
+                  <div class="totals-row"><span>Total Serviços</span><span id="tot-servicos">R$ 0,00</span></div>
+                  <div class="totals-row"><span>Total Peças</span><span id="tot-pecas">R$ 0,00</span></div>
+                  <div class="totals-row"><span>Descontos</span><span id="tot-descontos">R$ 0,00</span></div>
+                  <div class="totals-row"><span>Mão de Obra</span><span id="tot-mao-obra">R$ 0,00</span></div>
+                  <div class="totals-row"><strong>Total Geral</strong><strong id="tot-geral">R$ 0,00</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Observações</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>Observação interna</label>
+                  <textarea id="orc-observacao" class="input" style="height: 120px; resize: vertical;">Cliente autorizou iniciar após aprovação da peça.</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-ordem-servico" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Ordem de Serviço</h1>
+            <div class="breadcrumbs">Início / Ordem de Serviço / OS em andamento</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-success">Salvar OS</button>
+            <button class="btn btn-primary">Fechar OS</button>
+            <button class="btn btn-default">Imprimir OS</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom: 14px;">
+          <div class="card-body">
+            <div class="status-strip">
+              <span class="status-chip chip-primary">OS 2451</span>
+              <span class="status-chip chip-warning">Em andamento</span>
+              <span class="status-chip chip-success">Garantia 90 dias</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados da Ordem</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>Nº OS</label>
+                    <input class="input" value="2451" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data de Entrada</label>
+                    <input class="input" value="28/04/2026" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cliente</label>
+                    <input class="input" value="Expressa Veículos" />
+                  </div>
+                  <div class="form-group">
+                    <label>Placa</label>
+                    <input class="input" value="JMD-1241" />
+                  </div>
+                  <div class="form-group">
+                    <label>Veículo</label>
+                    <input class="input" value="Astra 2.0" />
+                  </div>
+                  <div class="form-group">
+                    <label>KM Entrada</label>
+                    <input class="input" value="56.842" />
+                  </div>
+                  <div class="form-group">
+                    <label>Mecânico</label>
+                    <input class="input" value="Carlos Henrique" />
+                  </div>
+                  <div class="form-group">
+                    <label>Atendente</label>
+                    <input class="input" value="Admin" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Problema e Diagnóstico</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>Problema relatado pelo cliente</label>
+                  <textarea class="input" style="height: 90px; resize: vertical;">Veículo apresentando superaquecimento e vazamento de óleo na parte superior do motor.</textarea>
+                </div>
+                <div class="form-group" style="margin-top: 10px;">
+                  <label>Diagnóstico técnico</label>
+                  <textarea class="input" style="height: 110px; resize: vertical;">Identificado desgaste na junta do cabeçote, necessidade de desmontagem parcial do motor, troca de óleo, juntas e revisão do sistema de arrefecimento.</textarea>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Serviços Executados</h2>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Descrição</th>
+                        <th>Horas</th>
+                        <th>Funcionário</th>
+                        <th style="text-align:right;">Valor</th>
+                        <th style="text-align:right;">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1</td>
+                        <td>Desmontagem da parte superior do motor</td>
+                        <td>2,5</td>
+                        <td>Carlos Henrique</td>
+                        <td style="text-align:right;">R$ 180,00</td>
+                        <td style="text-align:right;">R$ 180,00</td>
+                      </tr>
+                      <tr>
+                        <td>2</td>
+                        <td>Troca da junta do cabeçote</td>
+                        <td>4,0</td>
+                        <td>Carlos Henrique</td>
+                        <td style="text-align:right;">R$ 320,00</td>
+                        <td style="text-align:right;">R$ 320,00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Peças Aplicadas</h2>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Descrição</th>
+                        <th>Qtd</th>
+                        <th style="text-align:right;">Unitário</th>
+                        <th style="text-align:right;">Desconto</th>
+                        <th style="text-align:right;">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1</td>
+                        <td>Kit de juntas do motor</td>
+                        <td>1</td>
+                        <td style="text-align:right;">R$ 220,00</td>
+                        <td style="text-align:right;">R$ 11,00</td>
+                        <td style="text-align:right;">R$ 209,00</td>
+                      </tr>
+                      <tr>
+                        <td>2</td>
+                        <td>Óleo de motor 5W30</td>
+                        <td>4</td>
+                        <td style="text-align:right;">R$ 39,90</td>
+                        <td style="text-align:right;">R$ 0,00</td>
+                        <td style="text-align:right;">R$ 159,60</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Resumo Financeiro</h2>
+              </div>
+              <div class="card-body">
+                <div class="totals-list">
+                  <div class="totals-row"><span>Serviços</span><span>R$ 500,00</span></div>
+                  <div class="totals-row"><span>Peças</span><span>R$ 368,60</span></div>
+                  <div class="totals-row"><span>Descontos</span><span>- R$ 11,00</span></div>
+                  <div class="totals-row"><span>Subtotal</span><span>R$ 857,60</span></div>
+                  <div class="totals-row"><strong>Total da OS</strong><strong>R$ 857,60</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Andamento</h2>
+              </div>
+              <div class="card-body">
+                <div class="timeline">
+                  <div class="timeline-item">
+                    <div class="time">28/04/2026 08:12</div>
+                    <div>OS aberta a partir do orçamento ORC-00068.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="time">28/04/2026 09:40</div>
+                    <div>Desmontagem iniciada e peças conferidas no estoque.</div>
+                  </div>
+                  <div class="timeline-item">
+                    <div class="time">28/04/2026 11:15</div>
+                    <div>Cliente informado sobre substituição do kit de juntas.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Entrega e Garantia</h2>
+              </div>
+              <div class="card-body">
+                <div class="summary-box">
+                  <h3>Previsão</h3>
+                  <div>Entrega prevista para 30/04/2026 às 17:00.</div>
+                </div>
+                <div class="summary-box" style="margin-top: 10px;">
+                  <h3>Garantia</h3>
+                  <div>90 dias para mão de obra e peças aplicadas.</div>
+                </div>
+                <div class="summary-box" style="margin-top: 10px;">
+                  <h3>Observação ao Cliente</h3>
+                  <div>Recomendado retorno em 7 dias para conferência de vazamentos e nível do óleo.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-clientes" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cadastro de Clientes</h1>
+            <div class="breadcrumbs">Início / Cadastros / Clientes</div>
+          </div>
+          <div class="actions">
+            <button id="btn-cliente-novo" class="btn btn-default">Novo</button>
+            <button id="btn-cliente-salvar" class="btn btn-success">Salvar</button>
+            <button id="btn-cliente-excluir" class="btn btn-danger">Excluir</button>
+            <button id="btn-cliente-atualizar" class="btn btn-primary">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="split-grid" style="grid-template-columns:1fr;gap:10px;">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Cliente</h2>
+              </div>
+              <div class="card-body" style="padding:12px 14px;">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>ID</label>
+                    <input id="cli-id" class="input" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="cli-tipo" class="select">
+                      <option value="F">Pessoa Física</option>
+                      <option value="J">Pessoa Jurídica</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Nome</label>
+                    <input id="cli-nome" class="input" placeholder="Nome do cliente" />
+                  </div>
+                  <div class="form-group">
+                    <label>CPF/CNPJ</label>
+                    <input id="cli-cpf" class="input" placeholder="000.000.000-00" />
+                  </div>
+                  <div class="form-group">
+                    <label>Telefone</label>
+                    <input id="cli-telefone" class="input" placeholder="(31) 3333-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Celular</label>
+                    <input id="cli-celular" class="input" placeholder="(31) 99999-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>E-mail</label>
+                    <input id="cli-email" class="input" placeholder="cliente@email.com" />
+                  </div>
+                  <div class="form-group">
+                    <label>CEP</label>
+                    <input id="cli-cep" class="input" placeholder="00000-000" />
+                  </div>
+                  <div class="form-group" style="align-self:end;">
+                    <button id="btn-cli-cep" class="btn btn-default" style="margin-top:22px;">Buscar CEP</button>
+                  </div>
+                  <div class="form-group">
+                    <label>Logradouro</label>
+                    <input id="cli-logradouro" class="input" placeholder="Rua, Avenida..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Número</label>
+                    <input id="cli-numero" class="input" placeholder="123" />
+                  </div>
+                  <div class="form-group">
+                    <label>Complemento</label>
+                    <input id="cli-complemento" class="input" placeholder="Sala, apto, bloco..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Bairro</label>
+                    <input id="cli-bairro" class="input" placeholder="Nome do bairro" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cidade</label>
+                    <input id="cli-cidade" class="input" placeholder="Belo Horizonte" />
+                  </div>
+                  <div class="form-group">
+                    <label>UF</label>
+                    <input id="cli-uf" class="input" maxlength="2" placeholder="MG" />
+                  </div>
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select id="cli-ativo" class="select">
+                      <option value="1">Ativo</option>
+                      <option value="0">Inativo</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Veículo do Cliente</h2>
+              </div>
+              <div class="card-body" style="padding:12px 14px;">
+                <input id="cli-vei-id" class="input" type="hidden" />
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>Cliente Selecionado</label>
+                    <input id="cli-vei-cliente" class="input" readonly placeholder="Selecione um cliente na tabela" />
+                  </div>
+                  <div class="form-group">
+                    <label>Placa Veículo</label>
+                    <input id="cli-vei-placa" class="input" placeholder="ABC1D23" />
+                  </div>
+                  <div class="form-group" style="align-self:end;">
+                    <button id="btn-cli-vei-consultar-placa" class="btn btn-primary" style="margin-top:22px;">Auto completar por placa</button>
+                  </div>
+                  <div class="form-group">
+                    <label>Marca</label>
+                    <input id="cli-vei-marca" class="input" placeholder="Chevrolet, Fiat..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Modelo</label>
+                    <input id="cli-vei-modelo" class="input" placeholder="Onix, Uno..." />
+                  </div>
+                  <div class="form-group" style="align-self:end;">
+                    <button id="btn-cli-vei-consultar-fipe" class="btn btn-default" style="margin-top:22px;" title="Consulta na tabela FIPE local">Completar via FIPE local</button>
+                  </div>
+                  <div class="form-group">
+                    <label>Ano Fab.</label>
+                    <input id="cli-vei-ano-fab" class="input" placeholder="2020" />
+                  </div>
+                  <div class="form-group">
+                    <label>Ano Mod.</label>
+                    <input id="cli-vei-ano-mod" class="input" placeholder="2021" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cor</label>
+                    <input id="cli-vei-cor" class="input" placeholder="Branco" />
+                  </div>
+                  <div class="form-group">
+                    <label>Combustível</label>
+                    <select id="cli-vei-combustivel" class="select">
+                      <option value="FLEX">FLEX</option>
+                      <option value="GASOLINA">GASOLINA</option>
+                      <option value="ETANOL">ETANOL</option>
+                      <option value="DIESEL">DIESEL</option>
+                      <option value="GNV">GNV</option>
+                      <option value="ELETRICO">ELETRICO</option>
+                      <option value="HIBRIDO">HIBRIDO</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="actions" style="margin-top:12px; justify-content:flex-end;">
+                  <button id="btn-cli-vei-novo" class="btn btn-default">Novo Veículo</button>
+                  <button id="btn-cli-vei-salvar" class="btn btn-success">Salvar Veículo</button>
+                  <button id="btn-cli-vei-excluir" class="btn btn-danger">Excluir Veículo</button>
+                </div>
+
+                <div class="card" style="margin-top:10px; border:1px solid #e5e5e5; box-shadow:none;">
+                  <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <h2 class="card-title" style="margin:0; font-size:16px;">Tabela FIPE Local</h2>
+                    <div class="actions" style="margin-left:auto;">
+                      <input id="cli-fipe-marca" class="input" placeholder="Marca" style="min-width:130px;" />
+                      <input id="cli-fipe-modelo" class="input" placeholder="Modelo" style="min-width:180px;" />
+                      <input id="cli-fipe-ano" class="input" placeholder="Ano" style="width:90px;" />
+                      <button id="btn-cli-fipe-buscar" class="btn btn-primary">Buscar FIPE</button>
+                      <button id="btn-cli-fipe-limpar" class="btn btn-default">Limpar</button>
+                    </div>
+                  </div>
+                  <div class="card-body" style="padding-top:0;">
+                    <div class="table-wrap" style="margin-top:8px; max-height:150px; overflow:auto;">
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Código FIPE</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Ano</th>
+                            <th>Combustível</th>
+                          </tr>
+                        </thead>
+                        <tbody id="cliente-fipe-body">
+                          <tr><td colspan="5" style="text-align:center;color:#888;">Clique em Buscar FIPE para listar.</td></tr>
+                        </tbody>
+                      </table>
+                    </div>
+                    <div style="font-size:12px;color:#777;margin-top:6px;">Clique em uma linha para preencher Marca, Modelo, Ano e Combustível no veículo.</div>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top:10px; max-height:170px; overflow:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Placa</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Ano</th>
+                      </tr>
+                    </thead>
+                    <tbody id="cliente-veiculos-body">
+                      <tr><td colspan="5" style="text-align:center;color:#888;">Selecione um cliente para listar veículos.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:12px;">
+          <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+            <h2 class="card-title">Grade de Clientes e Veículos</h2>
+            <div class="actions" style="margin-left:auto;">
+              <input id="cli-grid-search" class="input" placeholder="Pesquisar cliente, CPF/CNPJ, placa, marca, modelo..." style="min-width:320px;" />
+              <button id="btn-cli-grid-search" class="btn btn-primary">Pesquisar</button>
+              <button id="btn-cli-grid-clear" class="btn btn-default">Limpar</button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ID Cliente</th>
+                    <th>Nome</th>
+                    <th>CPF/CNPJ</th>
+                    <th>Cidade</th>
+                    <th>UF</th>
+                    <th>ID Veículo</th>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Ano</th>
+                    <th>KM</th>
+                  </tr>
+                </thead>
+                <tbody id="clientes-body">
+                  <tr><td colspan="11" style="text-align:center;color:#888;">Carregando grade de clientes e veículos...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-veiculos" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cadastro de Veículos</h1>
+            <div class="breadcrumbs">Início / Cadastros / Veículos</div>
+          </div>
+          <div class="actions">
+            <button id="btn-vpg-novo" class="btn btn-default">Novo</button>
+            <button id="btn-vpg-salvar" class="btn btn-success">Salvar</button>
+            <button id="btn-vpg-excluir" class="btn btn-danger">Excluir</button>
+            <button id="btn-vpg-atualizar" class="btn btn-primary">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Veículo</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>ID Veículo</label>
+                    <input id="vpg-id" class="input" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="vpg-tipo" class="select">
+                      <option value="CARRO">Carro</option>
+                      <option value="CAMINHONETE">Caminhonete</option>
+                      <option value="CAMINHAO">Caminhão</option>
+                      <option value="MOTOCICLETA">Motocicleta</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Marca</label>
+                    <input id="vpg-marca" class="input" placeholder="Marca" />
+                  </div>
+                  <div class="form-group">
+                    <label>Linha</label>
+                    <input id="vpg-linha" class="input" placeholder="Ex: 1.0 8 válvulas, 2.0 16 válvulas" />
+                  </div>
+                  <div class="form-group">
+                    <label>Modelo</label>
+                    <input id="vpg-modelo" class="input" placeholder="Modelo" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top:12px;">
+              <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+                <h2 class="card-title">Lista de Veículos</h2>
+                <div class="actions" style="margin-left:auto;">
+                  <input id="vpg-search" class="input" placeholder="Pesquisar tipo, marca, linha ou modelo..." style="min-width:320px;" />
+                  <button id="btn-vpg-search" class="btn btn-primary">Pesquisar</button>
+                  <button id="btn-vpg-clear" class="btn btn-default">Limpar</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Tipo</th>
+                        <th>Marca</th>
+                        <th>Linha</th>
+                        <th>Modelo</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vpg-body">
+                          <tr><td colspan="5" style="text-align:center;color:#888;">Carregando veículos...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <h2 class="card-title">Tabela FIPE Local</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid" style="grid-template-columns:1fr;">
+                  <div class="form-group">
+                    <label>Marca</label>
+                    <input id="vpg-fipe-marca" class="input" placeholder="Marca" />
+                  </div>
+                  <div class="form-group">
+                    <label>Modelo</label>
+                    <input id="vpg-fipe-modelo" class="input" placeholder="Modelo" />
+                  </div>
+                  <div class="form-group">
+                    <label>Ano</label>
+                    <input id="vpg-fipe-ano" class="input" placeholder="Ano" />
+                  </div>
+                </div>
+                <div class="actions" style="margin-top:8px;">
+                  <button id="btn-vpg-fipe-buscar" class="btn btn-primary">Buscar FIPE</button>
+                  <button id="btn-vpg-fipe-limpar" class="btn btn-default">Limpar</button>
+                </div>
+                <div class="table-wrap" style="margin-top:10px; max-height:420px; overflow:auto;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Código</th>
+                        <th>Marca</th>
+                        <th>Modelo</th>
+                        <th>Ano</th>
+                        <th>Comb.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="vpg-fipe-body">
+                      <tr><td colspan="5" style="text-align:center;color:#888;">Clique em Buscar FIPE para listar.</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-fornecedores" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cadastro de Fornecedores</h1>
+            <div class="breadcrumbs">Início / Cadastros / Fornecedores</div>
+          </div>
+          <div class="actions">
+            <button id="btn-forn-novo" class="btn btn-default">Novo</button>
+            <button id="btn-forn-salvar" class="btn btn-success">Salvar</button>
+            <button id="btn-forn-excluir" class="btn btn-danger">Excluir</button>
+            <button id="btn-forn-atualizar" class="btn btn-primary">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Fornecedor</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>ID</label>
+                    <input id="forn-id" class="input" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Tipo</label>
+                    <select id="forn-tipo" class="select">
+                      <option value="J">Pessoa Jurídica</option>
+                      <option value="F">Pessoa Física</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>CNPJ</label>
+                    <input id="forn-cnpj" class="input" placeholder="00.000.000/0000-00" />
+                  </div>
+                  <div class="form-group" style="align-self:end;">
+                    <button id="btn-forn-consultar-cnpj" class="btn btn-primary" style="margin-top:22px;">Consultar CNPJ</button>
+                  </div>
+                  <div class="form-group">
+                    <label>Razão Social</label>
+                    <input id="forn-razao" class="input" placeholder="Razão social" />
+                  </div>
+                  <div class="form-group">
+                    <label>Nome Fantasia</label>
+                    <input id="forn-fantasia" class="input" placeholder="Nome fantasia" />
+                  </div>
+                  <div class="form-group">
+                    <label>Inscrição Estadual</label>
+                    <input id="forn-ie" class="input" placeholder="IE" />
+                  </div>
+                  <div class="form-group">
+                    <label>Contato</label>
+                    <input id="forn-contato" class="input" placeholder="Nome do contato" />
+                  </div>
+                  <div class="form-group">
+                    <label>Telefone</label>
+                    <input id="forn-telefone" class="input" placeholder="(31) 3333-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Celular</label>
+                    <input id="forn-celular" class="input" placeholder="(31) 99999-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>E-mail</label>
+                    <input id="forn-email" class="input" placeholder="fornecedor@email.com" />
+                  </div>
+                  <div class="form-group">
+                    <label>CEP</label>
+                    <input id="forn-cep" class="input" placeholder="00000-000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Logradouro</label>
+                    <input id="forn-logradouro" class="input" placeholder="Rua, avenida..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Número</label>
+                    <input id="forn-numero" class="input" placeholder="123" />
+                  </div>
+                  <div class="form-group">
+                    <label>Bairro</label>
+                    <input id="forn-bairro" class="input" placeholder="Bairro" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cidade</label>
+                    <input id="forn-cidade" class="input" placeholder="Cidade" />
+                  </div>
+                  <div class="form-group">
+                    <label>UF</label>
+                    <input id="forn-uf" class="input" maxlength="2" placeholder="MG" />
+                  </div>
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select id="forn-ativo" class="select">
+                      <option value="1">Ativo</option>
+                      <option value="0">Inativo</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Fornecedores Cadastrados</h2>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Razão Social</th>
+                        <th>CNPJ</th>
+                        <th>Telefone</th>
+                        <th>Cidade</th>
+                        <th>UF</th>
+                        <th>Status</th>
+                      </tr>
+                    </thead>
+                    <tbody id="fornecedores-body">
+                      <tr><td colspan="7" style="text-align:center;color:#888;">Carregando fornecedores...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-funcionarios" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Cadastro de Funcionários</h1>
+            <div class="breadcrumbs">Início / Cadastros / Funcionários</div>
+          </div>
+          <div class="actions">
+            <button id="btn-func-novo" class="btn btn-default">Novo</button>
+            <button id="btn-func-salvar" class="btn btn-success">Salvar</button>
+            <button id="btn-func-excluir" class="btn btn-danger">Excluir</button>
+            <button id="btn-func-atualizar" class="btn btn-primary">Atualizar Lista</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Funcionário</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>ID</label>
+                    <input id="func-id" class="input" readonly />
+                  </div>
+                  <div class="form-group">
+                    <label>Nome</label>
+                    <input id="func-nome" class="input" placeholder="Nome completo" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cargo</label>
+                    <input id="func-cargo" class="input" placeholder="Mecânico, Atendente..." />
+                  </div>
+                  <div class="form-group">
+                    <label>CPF</label>
+                    <input id="func-cpf" class="input" placeholder="000.000.000-00" />
+                  </div>
+                  <div class="form-group">
+                    <label>E-mail</label>
+                    <input id="func-email" class="input" placeholder="funcionario@email.com" />
+                  </div>
+                  <div class="form-group">
+                    <label>Telefone</label>
+                    <input id="func-telefone" class="input" placeholder="(31) 3333-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Celular</label>
+                    <input id="func-celular" class="input" placeholder="(31) 99999-0000" />
+                  </div>
+                  <div class="form-group">
+                    <label>CEP</label>
+                    <input id="func-cep" class="input" placeholder="00000-000" />
+                  </div>
+                  <div class="form-group">
+                    <label>Logradouro</label>
+                    <input id="func-logradouro" class="input" placeholder="Rua, avenida..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Número</label>
+                    <input id="func-numero" class="input" placeholder="123" />
+                  </div>
+                  <div class="form-group">
+                    <label>Complemento</label>
+                    <input id="func-complemento" class="input" placeholder="Apto, bloco..." />
+                  </div>
+                  <div class="form-group">
+                    <label>Bairro</label>
+                    <input id="func-bairro" class="input" placeholder="Bairro" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cidade</label>
+                    <input id="func-cidade" class="input" placeholder="Cidade" />
+                  </div>
+                  <div class="form-group">
+                    <label>UF</label>
+                    <input id="func-uf" class="input" maxlength="2" placeholder="MG" />
+                  </div>
+                  <div class="form-group">
+                    <label>Observação</label>
+                    <input id="func-observacao" class="input" placeholder="Observações internas" />
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Funcionários Cadastrados</h2>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Cargo</th>
+                        <th>CPF</th>
+                        <th>Celular</th>
+                        <th>Cidade</th>
+                        <th>UF</th>
+                      </tr>
+                    </thead>
+                    <tbody id="funcionarios-body">
+                      <tr><td colspan="7" style="text-align:center;color:#888;">Carregando funcionários...</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Sistema Licenciado para Mecanica J.Reis | Layout inspirado no padrão MAPOS
+      </div>
+    </main>
+  </div>
+  <script>
+    const sideLinks = document.querySelectorAll('.menu a[data-view]');
+    const views = {
+      dashboard: document.getElementById('view-dashboard'),
+      'ordem-servico': document.getElementById('view-ordem-servico'),
+      orcamentos: document.getElementById('view-orcamentos'),
+      clientes: document.getElementById('view-clientes'),
+      veiculos: document.getElementById('view-veiculos'),
+      fornecedores: document.getElementById('view-fornecedores'),
+      funcionarios: document.getElementById('view-funcionarios')
+    };
+
+    sideLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = link.dataset.view;
+        if (!views[target]) return;
+
+        sideLinks.forEach((item) => item.classList.remove('active'));
+        link.classList.add('active');
+
+        Object.values(views).forEach((panel) => panel.classList.remove('active'));
+        views[target].classList.add('active');
+      });
+    });
+
+    const budgetStorageKey = 'mapos_orcamento_draft_v1';
+    const budgetApiEndpoint = 'api/orcamentos.php';
+    let budgetApiAvailable = false;
+    const budgetElements = {
+      numero: document.getElementById('orc-numero'),
+      data: document.getElementById('orc-data'),
+      cliente: document.getElementById('orc-cliente'),
+      placa: document.getElementById('orc-placa'),
+      modelo: document.getElementById('orc-modelo'),
+      km: document.getElementById('orc-km'),
+      status: document.getElementById('orc-status'),
+      mecanico: document.getElementById('orc-mecanico'),
+      observacao: document.getElementById('orc-observacao'),
+      servicosBody: document.getElementById('servicos-body'),
+      pecasBody: document.getElementById('pecas-body'),
+      totalServicos: document.getElementById('tot-servicos'),
+      totalPecas: document.getElementById('tot-pecas'),
+      totalDescontos: document.getElementById('tot-descontos'),
+      totalMaoObra: document.getElementById('tot-mao-obra'),
+      totalGeral: document.getElementById('tot-geral'),
+      btnSalvar: document.getElementById('btn-salvar-orc'),
+      btnConverter: document.getElementById('btn-converter-os'),
+      btnImprimir: document.getElementById('btn-imprimir-orc'),
+      btnAddServico: document.getElementById('btn-add-servico'),
+      btnAddPeca: document.getElementById('btn-add-peca')
+    };
+
+    const budgetState = {
+      servicos: [
+        { descricao: 'Troca de junta do cabeçote', quantidade: 4, valorUnitario: 112.5, descontoPct: 0 }
+      ],
+      pecas: [
+        { descricao: 'Kit de juntas do motor', quantidade: 1, valorUnitario: 220, descontoPct: 5 },
+        { descricao: 'Óleo de motor 5W30', quantidade: 4, valorUnitario: 39.9, descontoPct: 0 }
+      ]
+    };
+
+    function toNumber(value) {
+      if (typeof value === 'number') return value;
+      const normalized = String(value || '')
+        .replace(/\./g, '')
+        .replace(',', '.')
+        .replace(/[^0-9.-]/g, '');
+      const parsed = Number(normalized);
+      return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function clampNumber(value, min = 0) {
+      if (!Number.isFinite(value)) return min;
+      return Math.max(min, value);
+    }
+
+    function formatCurrency(value) {
+      return value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDecimal(value, decimals = 2) {
+      return value.toLocaleString('pt-BR', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function calculateLine(item) {
+      const bruto = clampNumber(item.quantidade) * clampNumber(item.valorUnitario);
+      const desconto = bruto * (clampNumber(item.descontoPct) / 100);
+      return {
+        bruto,
+        desconto,
+        total: clampNumber(bruto - desconto)
+      };
+    }
+
+    function renderTable(type) {
+      const body = type === 'servico' ? budgetElements.servicosBody : budgetElements.pecasBody;
+      const list = type === 'servico' ? budgetState.servicos : budgetState.pecas;
+      const unitLabel = type === 'servico' ? 'Horas' : 'Qtd';
+
+      body.innerHTML = '';
+
+      list.forEach((item, index) => {
+        const line = calculateLine(item);
+        const row = document.createElement('tr');
+        row.innerHTML = `
+          <td>${index + 1}</td>
+          <td><input class="input item-input" data-type="${type}" data-field="descricao" data-index="${index}" value="${item.descricao}" /></td>
+          <td><input class="input item-input" style="max-width:90px" data-type="${type}" data-field="quantidade" data-index="${index}" value="${formatDecimal(item.quantidade, type === 'servico' ? 1 : 0)}" title="${unitLabel}" /></td>
+          <td style="text-align:right;"><input class="input item-input" style="max-width:120px; text-align:right" data-type="${type}" data-field="valorUnitario" data-index="${index}" value="${formatDecimal(item.valorUnitario)}" /></td>
+          <td style="text-align:right;"><input class="input item-input" style="max-width:100px; text-align:right" data-type="${type}" data-field="descontoPct" data-index="${index}" value="${formatDecimal(item.descontoPct)}" /></td>
+          <td style="text-align:right;">${formatCurrency(line.total)}</td>
+          <td><button class="btn btn-danger" data-action="remove-item" data-type="${type}" data-index="${index}">Remover</button></td>
+        `;
+        body.appendChild(row);
+      });
+
+      if (list.length === 0) {
+        const emptyRow = document.createElement('tr');
+        emptyRow.innerHTML = `<td colspan="7" style="color:#888; text-align:center;">Nenhum item adicionado.</td>`;
+        body.appendChild(emptyRow);
+      }
+    }
+
+    function updateTotals() {
+      const servicos = budgetState.servicos.map(calculateLine);
+      const pecas = budgetState.pecas.map(calculateLine);
+
+      const totalServicos = servicos.reduce((sum, line) => sum + line.total, 0);
+      const totalPecas = pecas.reduce((sum, line) => sum + line.total, 0);
+      const descontos = [...servicos, ...pecas].reduce((sum, line) => sum + line.desconto, 0);
+      const totalGeral = totalServicos + totalPecas;
+
+      budgetElements.totalServicos.textContent = formatCurrency(totalServicos);
+      budgetElements.totalPecas.textContent = formatCurrency(totalPecas);
+      budgetElements.totalDescontos.textContent = `- ${formatCurrency(descontos)}`;
+      budgetElements.totalMaoObra.textContent = formatCurrency(totalServicos);
+      budgetElements.totalGeral.textContent = formatCurrency(totalGeral);
+    }
+
+    function serializeForm() {
+      return {
+        numero: budgetElements.numero.value,
+        data: budgetElements.data.value,
+        cliente: budgetElements.cliente.value,
+        placa: budgetElements.placa.value,
+        modelo: budgetElements.modelo.value,
+        km: budgetElements.km.value,
+        status: budgetElements.status.value,
+        mecanico: budgetElements.mecanico.value,
+        observacao: budgetElements.observacao.value
+      };
+    }
+
+    function applyForm(form) {
+      if (!form || typeof form !== 'object') return;
+      budgetElements.numero.value = form.numero || budgetElements.numero.value;
+      budgetElements.data.value = form.data || budgetElements.data.value;
+      budgetElements.cliente.value = form.cliente || budgetElements.cliente.value;
+      budgetElements.placa.value = form.placa || budgetElements.placa.value;
+      budgetElements.modelo.value = form.modelo || budgetElements.modelo.value;
+      budgetElements.km.value = form.km || budgetElements.km.value;
+      budgetElements.status.value = form.status || budgetElements.status.value;
+      budgetElements.mecanico.value = form.mecanico || budgetElements.mecanico.value;
+      budgetElements.observacao.value = form.observacao || budgetElements.observacao.value;
+    }
+
+    async function pingBudgetApi() {
+      try {
+        const response = await fetch(`${budgetApiEndpoint}?action=ping`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (!response.ok) {
+          budgetApiAvailable = false;
+          return;
+        }
+
+        const data = await response.json();
+        budgetApiAvailable = !!data.ok;
+      } catch (error) {
+        budgetApiAvailable = false;
+      }
+    }
+
+    async function loadFromApiByNumber() {
+      if (!budgetApiAvailable) return false;
+
+      try {
+        const numero = encodeURIComponent(budgetElements.numero.value.trim());
+        const response = await fetch(`${budgetApiEndpoint}?action=get&numero=${numero}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+
+        const data = await response.json();
+        if (!response.ok || !data.ok || !data.orcamento) return false;
+
+        applyForm(data.orcamento.form || {});
+        if (Array.isArray(data.orcamento.servicos)) budgetState.servicos = data.orcamento.servicos;
+        if (Array.isArray(data.orcamento.pecas)) budgetState.pecas = data.orcamento.pecas;
+        return true;
+      } catch (error) {
+        return false;
+      }
+    }
+
+    async function saveToApi(action = 'save') {
+      const payload = {
+        action,
+        form: serializeForm(),
+        servicos: budgetState.servicos,
+        pecas: budgetState.pecas
+      };
+
+      const response = await fetch(budgetApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar no banco.');
+      }
+
+      if (data.numero) budgetElements.numero.value = data.numero;
+      if (data.status) budgetElements.status.value = data.status;
+      return data;
+    }
+
+    function saveDraft(showMessage = true) {
+      const payload = {
+        form: serializeForm(),
+        servicos: budgetState.servicos,
+        pecas: budgetState.pecas,
+        updatedAt: new Date().toISOString()
+      };
+      localStorage.setItem(budgetStorageKey, JSON.stringify(payload));
+      if (showMessage) alert('Orçamento salvo localmente com sucesso.');
+    }
+
+    function loadDraft() {
+      const raw = localStorage.getItem(budgetStorageKey);
+      if (!raw) return;
+
+      try {
+        const payload = JSON.parse(raw);
+        if (!payload) return;
+
+        if (payload.form) {
+          applyForm(payload.form);
+        }
+
+        if (Array.isArray(payload.servicos)) budgetState.servicos = payload.servicos;
+        if (Array.isArray(payload.pecas)) budgetState.pecas = payload.pecas;
+      } catch (error) {
+        console.warn('Nao foi possivel carregar o rascunho do orcamento.', error);
+      }
+    }
+
+    function addItem(type) {
+      const descricao = prompt(type === 'servico' ? 'Descricao do servico:' : 'Descricao da peca:');
+      if (!descricao) return;
+
+      const quantidadeLabel = type === 'servico' ? 'Horas:' : 'Quantidade:';
+      const quantidade = toNumber(prompt(quantidadeLabel, '1'));
+      const valorUnitario = toNumber(prompt('Valor unitario:', '0'));
+      const descontoPct = toNumber(prompt('Desconto (%):', '0'));
+
+      const targetList = type === 'servico' ? budgetState.servicos : budgetState.pecas;
+      targetList.push({
+        descricao,
+        quantidade: clampNumber(quantidade, 0.01),
+        valorUnitario: clampNumber(valorUnitario),
+        descontoPct: clampNumber(descontoPct)
+      });
+
+      renderAll();
+      saveDraft(false);
+    }
+
+    function removeItem(type, index) {
+      const targetList = type === 'servico' ? budgetState.servicos : budgetState.pecas;
+      targetList.splice(index, 1);
+      renderAll();
+      saveDraft(false);
+    }
+
+    function handleItemInput(event) {
+      const input = event.target.closest('.item-input');
+      if (!input) return;
+
+      const type = input.dataset.type;
+      const field = input.dataset.field;
+      const index = Number(input.dataset.index);
+      const targetList = type === 'servico' ? budgetState.servicos : budgetState.pecas;
+      const item = targetList[index];
+      if (!item) return;
+
+      if (field === 'descricao') {
+        item.descricao = input.value;
+      } else {
+        item[field] = clampNumber(toNumber(input.value));
+      }
+
+      renderAll();
+      saveDraft(false);
+    }
+
+    function renderAll() {
+      renderTable('servico');
+      renderTable('peca');
+      updateTotals();
+    }
+
+    function bindBudgetEvents() {
+      budgetElements.btnAddServico.addEventListener('click', () => addItem('servico'));
+      budgetElements.btnAddPeca.addEventListener('click', () => addItem('peca'));
+      budgetElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          if (budgetApiAvailable) {
+            const result = await saveToApi('save');
+            saveDraft(false);
+            alert(result.message || 'Orcamento salvo com sucesso.');
+            return;
+          }
+
+          saveDraft(true);
+        } catch (error) {
+          saveDraft(false);
+          alert(`Falha no banco. Rascunho salvo localmente.\n${error.message}`);
+        }
+      });
+
+      budgetElements.btnConverter.addEventListener('click', async () => {
+        budgetElements.status.value = 'EM_ANDAMENTO';
+
+        try {
+          if (budgetApiAvailable) {
+            const result = await saveToApi('convert');
+            saveDraft(false);
+            alert(result.message || 'Orcamento convertido para OS.');
+            return;
+          }
+
+          saveDraft(false);
+          alert('Sem API ativa. Conversao mantida apenas localmente.');
+        } catch (error) {
+          saveDraft(false);
+          alert(`Falha ao converter no banco.\n${error.message}`);
+        }
+      });
+
+      budgetElements.btnImprimir.addEventListener('click', () => window.print());
+
+      document.getElementById('view-orcamentos').addEventListener('input', handleItemInput);
+      document.getElementById('view-orcamentos').addEventListener('click', (event) => {
+        const button = event.target.closest('[data-action="remove-item"]');
+        if (!button) return;
+        const type = button.dataset.type;
+        const index = Number(button.dataset.index);
+        removeItem(type, index);
+      });
+    }
+
+    async function initBudget() {
+      await pingBudgetApi();
+      loadDraft();
+      const loadedFromApi = await loadFromApiByNumber();
+      renderAll();
+      bindBudgetEvents();
+
+      if (!budgetApiAvailable) {
+        console.warn('API de orcamentos indisponivel. Modo local ativo.');
+      } else if (loadedFromApi) {
+        console.log('Orcamento carregado do banco com sucesso.');
+      }
+    }
+
+    const clientsApiEndpoint = 'api/clientes.php';
+    const vehiclesApiEndpoint = 'api/veiculos.php';
+    const clientElements = {
+      id: document.getElementById('cli-id'),
+      tipo: document.getElementById('cli-tipo'),
+      nome: document.getElementById('cli-nome'),
+      cpf: document.getElementById('cli-cpf'),
+      telefone: document.getElementById('cli-telefone'),
+      celular: document.getElementById('cli-celular'),
+      email: document.getElementById('cli-email'),
+      cep: document.getElementById('cli-cep'),
+      logradouro: document.getElementById('cli-logradouro'),
+      numero: document.getElementById('cli-numero'),
+      complemento: document.getElementById('cli-complemento'),
+      bairro: document.getElementById('cli-bairro'),
+      cidade: document.getElementById('cli-cidade'),
+      uf: document.getElementById('cli-uf'),
+      ativo: document.getElementById('cli-ativo'),
+      body: document.getElementById('clientes-body'),
+      gridSearch: document.getElementById('cli-grid-search'),
+      btnGridSearch: document.getElementById('btn-cli-grid-search'),
+      btnGridClear: document.getElementById('btn-cli-grid-clear'),
+      btnCep: document.getElementById('btn-cli-cep'),
+      btnNovo: document.getElementById('btn-cliente-novo'),
+      btnSalvar: document.getElementById('btn-cliente-salvar'),
+      btnExcluir: document.getElementById('btn-cliente-excluir'),
+      btnAtualizar: document.getElementById('btn-cliente-atualizar')
+    };
+
+    const clientVehicleElements = {
+      id: document.getElementById('cli-vei-id'),
+      cliente: document.getElementById('cli-vei-cliente'),
+      placa: document.getElementById('cli-vei-placa'),
+      marca: document.getElementById('cli-vei-marca'),
+      modelo: document.getElementById('cli-vei-modelo'),
+      anoFab: document.getElementById('cli-vei-ano-fab'),
+      anoMod: document.getElementById('cli-vei-ano-mod'),
+      cor: document.getElementById('cli-vei-cor'),
+      combustivel: document.getElementById('cli-vei-combustivel'),
+      body: document.getElementById('cliente-veiculos-body'),
+      fipeBody: document.getElementById('cliente-fipe-body'),
+      fipeMarca: document.getElementById('cli-fipe-marca'),
+      fipeModelo: document.getElementById('cli-fipe-modelo'),
+      fipeAno: document.getElementById('cli-fipe-ano'),
+      btnNovo: document.getElementById('btn-cli-vei-novo'),
+      btnSalvar: document.getElementById('btn-cli-vei-salvar'),
+      btnExcluir: document.getElementById('btn-cli-vei-excluir'),
+      btnConsultarPlaca: document.getElementById('btn-cli-vei-consultar-placa'),
+      btnConsultarFipe: document.getElementById('btn-cli-vei-consultar-fipe'),
+      btnFipeBuscar: document.getElementById('btn-cli-fipe-buscar'),
+      btnFipeLimpar: document.getElementById('btn-cli-fipe-limpar')
+    };
+
+    let clientState = {
+      items: [],
+      gridItems: [],
+      gridQuery: '',
+      selectedId: null,
+      apiAvailable: false,
+      lastCepLookup: ''
+    };
+
+    let clientVehicleState = {
+      items: [],
+      fipeItems: [],
+      selectedId: null,
+      apiAvailable: false
+    };
+
+    function resetClientForm() {
+      clientElements.id.value = '';
+      clientElements.tipo.value = 'F';
+      clientElements.nome.value = '';
+      clientElements.cpf.value = '';
+      clientElements.telefone.value = '';
+      clientElements.celular.value = '';
+      clientElements.email.value = '';
+      clientElements.cep.value = '';
+      clientElements.logradouro.value = '';
+      clientElements.numero.value = '';
+      clientElements.complemento.value = '';
+      clientElements.bairro.value = '';
+      clientElements.cidade.value = '';
+      clientElements.uf.value = '';
+      clientElements.ativo.value = '1';
+      clientState.selectedId = null;
+      clientState.lastCepLookup = '';
+      clearVehicleClientBinding();
+      resetClientVehicleForm();
+      renderClientVehiclesTable();
+    }
+
+    function clearVehicleClientBinding() {
+      clientVehicleElements.cliente.value = '';
+      clientVehicleElements.cliente.placeholder = 'Selecione um cliente na tabela';
+    }
+
+    function bindVehicleClient(item) {
+      const id = Number(item?.id || 0);
+      const name = item?.nome || '';
+      if (!id) {
+        clearVehicleClientBinding();
+        return;
+      }
+
+      clientVehicleElements.cliente.value = `${id} - ${name}`;
+      clientVehicleElements.cliente.placeholder = '';
+    }
+
+    function normalizePlate(value) {
+      return String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+    }
+
+    function resetClientVehicleForm() {
+      clientVehicleElements.id.value = '';
+      clientVehicleElements.placa.value = '';
+      clientVehicleElements.marca.value = '';
+      clientVehicleElements.modelo.value = '';
+      clientVehicleElements.anoFab.value = '';
+      clientVehicleElements.anoMod.value = '';
+      clientVehicleElements.cor.value = '';
+      clientVehicleElements.combustivel.value = 'FLEX';
+      clientVehicleState.selectedId = null;
+    }
+
+    function renderFipeTable() {
+      clientVehicleElements.fipeBody.innerHTML = '';
+      if (!clientVehicleState.fipeItems.length) {
+        clientVehicleElements.fipeBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Nenhum item FIPE encontrado.</td></tr>';
+        return;
+      }
+
+      clientVehicleState.fipeItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.dataset.index = String(index);
+        row.style.cursor = 'pointer';
+        row.innerHTML = `
+          <td>${item.codigo_fipe || ''}</td>
+          <td>${item.marca || ''}</td>
+          <td>${item.modelo || ''}</td>
+          <td>${item.ano_modelo || ''}</td>
+          <td>${item.combustivel || ''}</td>
+        `;
+        clientVehicleElements.fipeBody.appendChild(row);
+      });
+    }
+
+    function applyFipeRowToVehicle(item) {
+      if (!item) return;
+      clientVehicleElements.marca.value = item.marca || clientVehicleElements.marca.value;
+      clientVehicleElements.modelo.value = item.modelo || clientVehicleElements.modelo.value;
+      clientVehicleElements.anoFab.value = item.ano_modelo || clientVehicleElements.anoFab.value;
+      clientVehicleElements.anoMod.value = item.ano_modelo || clientVehicleElements.anoMod.value;
+
+      const comb = String(item.combustivel || '').toUpperCase();
+      const allowed = ['FLEX', 'GASOLINA', 'ETANOL', 'DIESEL', 'GNV', 'ELETRICO', 'HIBRIDO'];
+      clientVehicleElements.combustivel.value = allowed.includes(comb) ? comb : clientVehicleElements.combustivel.value;
+    }
+
+    async function fetchFipeTable() {
+      const marca = clientVehicleElements.fipeMarca.value.trim();
+      const modelo = clientVehicleElements.fipeModelo.value.trim();
+      const ano = Number(clientVehicleElements.fipeAno.value.trim() || 0);
+      const response = await fetch(`${vehiclesApiEndpoint}?action=fipe_list&marca=${encodeURIComponent(marca)}&modelo=${encodeURIComponent(modelo)}&ano=${encodeURIComponent(ano)}&limit=80`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao carregar tabela FIPE local.');
+      }
+
+      clientVehicleState.fipeItems = Array.isArray(data.items) ? data.items : [];
+      renderFipeTable();
+    }
+
+    function vehiclePayload() {
+      const placa = normalizePlate(clientVehicleElements.placa.value);
+      return {
+        id: Number(clientVehicleElements.id.value || 0),
+        cliente_id: Number(clientElements.id.value || 0),
+        id_referencia: placa,
+        placa,
+        marca: clientVehicleElements.marca.value.trim(),
+        modelo: clientVehicleElements.modelo.value.trim(),
+        ano_fab: Number(clientVehicleElements.anoFab.value || 0),
+        ano_mod: Number(clientVehicleElements.anoMod.value || 0),
+        cor: clientVehicleElements.cor.value.trim(),
+        combustivel: clientVehicleElements.combustivel.value,
+        km_atual: 0
+      };
+    }
+
+    async function consultVehicleByPlate(showError = true) {
+      const placa = normalizePlate(clientVehicleElements.placa.value);
+      clientVehicleElements.placa.value = placa;
+
+      if (placa.length < 7) {
+        if (showError) alert('Informe uma placa valida para auto completar.');
+        return false;
+      }
+
+      const response = await fetch(`${vehiclesApiEndpoint}?action=placa&placa=${encodeURIComponent(placa)}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.item) {
+        if (showError) {
+          alert(data.message || 'Nao foi possivel auto completar pela placa informada.');
+        }
+        return false;
+      }
+
+      const item = data.item;
+      clientVehicleElements.marca.value = item.marca || clientVehicleElements.marca.value;
+      clientVehicleElements.modelo.value = item.modelo || clientVehicleElements.modelo.value;
+      clientVehicleElements.anoFab.value = item.ano_fab || clientVehicleElements.anoFab.value;
+      clientVehicleElements.anoMod.value = item.ano_mod || clientVehicleElements.anoMod.value;
+      clientVehicleElements.cor.value = item.cor || clientVehicleElements.cor.value;
+
+      const comb = String(item.combustivel || '').toUpperCase();
+      const allowed = ['FLEX', 'GASOLINA', 'ETANOL', 'DIESEL', 'GNV', 'ELETRICO', 'HIBRIDO'];
+      clientVehicleElements.combustivel.value = allowed.includes(comb) ? comb : 'FLEX';
+
+      return true;
+    }
+
+    async function consultVehicleByFipeLocal(showError = true) {
+      const marca = clientVehicleElements.marca.value.trim();
+      const modelo = clientVehicleElements.modelo.value.trim();
+      const ano = Number(clientVehicleElements.anoMod.value || clientVehicleElements.anoFab.value || 0);
+
+      if (!marca || !modelo) {
+        if (showError) alert('Informe marca e modelo para consultar FIPE local.');
+        return false;
+      }
+
+      const response = await fetch(
+        `${vehiclesApiEndpoint}?action=fipe&marca=${encodeURIComponent(marca)}&modelo=${encodeURIComponent(modelo)}&ano=${encodeURIComponent(ano)}`,
+        {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        }
+      );
+
+      const data = await response.json();
+      if (!response.ok || !data.ok || !data.item) {
+        if (showError) {
+          alert(data.message || 'Nao foi possivel completar via FIPE local.');
+        }
+        return false;
+      }
+
+      const item = data.item;
+      clientVehicleElements.marca.value = item.marca || clientVehicleElements.marca.value;
+      clientVehicleElements.modelo.value = item.modelo || clientVehicleElements.modelo.value;
+      clientVehicleElements.anoFab.value = item.ano_fab || clientVehicleElements.anoFab.value;
+      clientVehicleElements.anoMod.value = item.ano_mod || clientVehicleElements.anoMod.value;
+
+      const comb = String(item.combustivel || '').toUpperCase();
+      const allowed = ['FLEX', 'GASOLINA', 'ETANOL', 'DIESEL', 'GNV', 'ELETRICO', 'HIBRIDO'];
+      clientVehicleElements.combustivel.value = allowed.includes(comb) ? comb : clientVehicleElements.combustivel.value;
+      return true;
+    }
+
+    function fillClientVehicleForm(item) {
+      if (!item) return;
+      clientVehicleElements.id.value = item.id || '';
+      clientVehicleElements.placa.value = item.placa || item.id_referencia || '';
+      clientVehicleElements.marca.value = item.marca || '';
+      clientVehicleElements.modelo.value = item.modelo || '';
+      clientVehicleElements.anoFab.value = item.ano_fab || '';
+      clientVehicleElements.anoMod.value = item.ano_mod || '';
+      clientVehicleElements.cor.value = item.cor || '';
+      clientVehicleElements.combustivel.value = item.combustivel || 'FLEX';
+      clientVehicleState.selectedId = Number(item.id);
+    }
+
+    function renderClientVehiclesTable() {
+      clientVehicleElements.body.innerHTML = '';
+
+      const selectedClientId = Number(clientElements.id.value || 0);
+      if (!selectedClientId) {
+        clientVehicleElements.body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Salve ou selecione um cliente para cadastrar veículos.</td></tr>';
+        return;
+      }
+
+      if (!clientVehicleState.items.length) {
+        clientVehicleElements.body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Nenhum veículo para este cliente.</td></tr>';
+        return;
+      }
+
+      clientVehicleState.items.forEach((item) => {
+        const row = document.createElement('tr');
+        row.dataset.id = String(item.id);
+        row.style.cursor = 'pointer';
+        if (Number(item.id) === Number(clientVehicleState.selectedId)) {
+          row.style.background = '#f3f9ff';
+        }
+
+        const anoText = [item.ano_fab, item.ano_mod].filter(Boolean).join('/');
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.placa || item.id_referencia || ''}</td>
+          <td>${item.marca || ''}</td>
+          <td>${item.modelo || ''}</td>
+          <td>${anoText || ''}</td>
+        `;
+        clientVehicleElements.body.appendChild(row);
+      });
+    }
+
+    async function fetchVehiclesByClient(clientId) {
+      if (!clientVehicleState.apiAvailable) {
+        clientVehicleState.items = [];
+        renderClientVehiclesTable();
+        return;
+      }
+
+      if (!clientId) {
+        clientVehicleState.items = [];
+        renderClientVehiclesTable();
+        return;
+      }
+
+      const response = await fetch(`${vehiclesApiEndpoint}?cliente_id=${encodeURIComponent(clientId)}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao listar veículos.');
+      }
+
+      clientVehicleState.items = Array.isArray(data.items) ? data.items : [];
+      renderClientVehiclesTable();
+    }
+
+    async function saveClientVehicle() {
+      const payload = vehiclePayload();
+      if (!payload.cliente_id) {
+        alert('Salve ou selecione um cliente antes de cadastrar veículo.');
+        return;
+      }
+
+      if (!payload.placa || payload.placa.length < 7) {
+        alert('Informe uma placa válida.');
+        return;
+      }
+
+      if (!payload.marca || !payload.modelo) {
+        alert('Informe marca e modelo do veículo.');
+        return;
+      }
+
+      const response = await fetch(vehiclesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar veículo.');
+      }
+
+      clientVehicleState.selectedId = Number(data.id || payload.id || 0);
+      await fetchVehiclesByClient(payload.cliente_id);
+      await loadClientVehicleGrid(clientState.gridQuery);
+      const selected = clientVehicleState.items.find((item) => Number(item.id) === Number(clientVehicleState.selectedId));
+      if (selected) fillClientVehicleForm(selected);
+      renderClientsTable();
+      alert(data.message || 'Veículo salvo com sucesso.');
+    }
+
+    async function deleteClientVehicle() {
+      const placa = normalizePlate(clientVehicleElements.placa.value);
+      const clientId = Number(clientElements.id.value || 0);
+      if (!placa || placa.length < 7) {
+        alert('Informe ou selecione uma placa para excluir.');
+        return;
+      }
+
+      if (!confirm('Deseja realmente excluir este veículo?')) return;
+
+      const response = await fetch(vehiclesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ action: 'delete', placa })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao excluir veículo.');
+      }
+
+      resetClientVehicleForm();
+      await fetchVehiclesByClient(clientId);
+      await loadClientVehicleGrid(clientState.gridQuery);
+      alert(data.message || 'Veículo excluído com sucesso.');
+    }
+
+    function onlyDigits(text) {
+      return String(text || '').replace(/\D+/g, '');
+    }
+
+    function validCpf(cpfValue) {
+      const cpf = onlyDigits(cpfValue);
+      if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+
+      let sum = 0;
+      for (let i = 0; i < 9; i += 1) sum += Number(cpf[i]) * (10 - i);
+      let digit = (sum * 10) % 11;
+      if (digit === 10) digit = 0;
+      if (digit !== Number(cpf[9])) return false;
+
+      sum = 0;
+      for (let i = 0; i < 10; i += 1) sum += Number(cpf[i]) * (11 - i);
+      digit = (sum * 10) % 11;
+      if (digit === 10) digit = 0;
+      return digit === Number(cpf[10]);
+    }
+
+    function validCnpj(cnpjValue) {
+      const cnpj = onlyDigits(cnpjValue);
+      if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+
+      const w1 = [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+      const w2 = [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+
+      let sum = 0;
+      for (let i = 0; i < 12; i += 1) sum += Number(cnpj[i]) * w1[i];
+      let rest = sum % 11;
+      const d1 = rest < 2 ? 0 : 11 - rest;
+
+      sum = 0;
+      for (let i = 0; i < 13; i += 1) sum += Number(cnpj[i]) * w2[i];
+      rest = sum % 11;
+      const d2 = rest < 2 ? 0 : 11 - rest;
+
+      return d1 === Number(cnpj[12]) && d2 === Number(cnpj[13]);
+    }
+
+    function formatCpfCnpj(value) {
+      const digits = onlyDigits(value);
+      if (digits.length <= 11) {
+        return digits
+          .replace(/(\d{3})(\d)/, '$1.$2')
+          .replace(/(\d{3})(\d)/, '$1.$2')
+          .replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      }
+
+      return digits
+        .replace(/(\d{2})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1/$2')
+        .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    }
+
+    function formatCep(value) {
+      const digits = onlyDigits(value).slice(0, 8);
+      return digits.replace(/(\d{5})(\d{1,3})$/, '$1-$2');
+    }
+
+    function validateCpfCnpjField(showMessage = true) {
+      const digits = onlyDigits(clientElements.cpf.value);
+      if (!digits) return true;
+
+      const isValid = digits.length === 11 ? validCpf(digits) : digits.length === 14 ? validCnpj(digits) : false;
+      if (!isValid && showMessage) {
+        alert('CPF/CNPJ inválido. Verifique o número informado.');
+      }
+      return isValid;
+    }
+
+    async function fetchAddressByCep(showError = true) {
+      const cepDigits = onlyDigits(clientElements.cep.value);
+      if (cepDigits.length !== 8) {
+        if (showError) alert('Informe um CEP com 8 dígitos.');
+        return false;
+      }
+
+      if (clientState.lastCepLookup === cepDigits) {
+        return true;
+      }
+
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${cepDigits}/json/`, { method: 'GET' });
+        const data = await response.json();
+        if (!response.ok || data.erro) {
+          if (showError) alert('CEP não encontrado.');
+          return false;
+        }
+
+        clientElements.cep.value = formatCep(cepDigits);
+        clientElements.logradouro.value = data.logradouro || '';
+        clientElements.bairro.value = data.bairro || '';
+        clientElements.cidade.value = data.localidade || clientElements.cidade.value;
+        clientElements.uf.value = data.uf || clientElements.uf.value;
+        clientState.lastCepLookup = cepDigits;
+        return true;
+      } catch (error) {
+        if (showError) alert('Não foi possível consultar o CEP agora.');
+        return false;
+      }
+    }
+
+    function clientPayload() {
+      return {
+        id: Number(clientElements.id.value || 0),
+        tipo_pessoa: clientElements.tipo.value,
+        nome: clientElements.nome.value.trim(),
+        cpf_cnpj: formatCpfCnpj(clientElements.cpf.value.trim()),
+        telefone: clientElements.telefone.value.trim(),
+        celular: clientElements.celular.value.trim(),
+        email: clientElements.email.value.trim(),
+        cep: formatCep(clientElements.cep.value.trim()),
+        logradouro: clientElements.logradouro.value.trim(),
+        numero: clientElements.numero.value.trim(),
+        complemento: clientElements.complemento.value.trim(),
+        bairro: clientElements.bairro.value.trim(),
+        cidade: clientElements.cidade.value.trim(),
+        uf: clientElements.uf.value.trim().toUpperCase(),
+        ativo: Number(clientElements.ativo.value || 1)
+      };
+    }
+
+    function fillClientForm(item) {
+      if (!item) return;
+      clientElements.id.value = item.id || '';
+      clientElements.tipo.value = item.tipo_pessoa || 'F';
+      clientElements.nome.value = item.nome || '';
+      clientElements.cpf.value = item.cpf_cnpj || '';
+      clientElements.telefone.value = item.telefone || '';
+      clientElements.celular.value = item.celular || '';
+      clientElements.email.value = item.email || '';
+      clientElements.cep.value = item.cep || '';
+      clientElements.logradouro.value = item.logradouro || '';
+      clientElements.numero.value = item.numero || '';
+      clientElements.complemento.value = item.complemento || '';
+      clientElements.bairro.value = item.bairro || '';
+      clientElements.cidade.value = item.cidade || '';
+      clientElements.uf.value = item.uf || '';
+      clientElements.ativo.value = String(item.ativo ?? '1');
+      clientState.selectedId = Number(item.id);
+      bindVehicleClient(item);
+    }
+
+    function renderClientsTable() {
+      clientElements.body.innerHTML = '';
+
+      if (!clientState.gridItems.length) {
+        clientElements.body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#888;">Nenhum registro encontrado para a pesquisa.</td></tr>';
+        return;
+      }
+
+      clientState.gridItems.forEach((item) => {
+        const row = document.createElement('tr');
+        row.dataset.clientId = String(item.cliente_id || 0);
+        row.dataset.vehicleId = String(item.veiculo_id || 0);
+        row.style.cursor = 'pointer';
+
+        const isSelectedClient = Number(item.cliente_id) === Number(clientState.selectedId);
+        const isSelectedVehicle = Number(item.veiculo_id || 0) === Number(clientVehicleState.selectedId || 0);
+        if (isSelectedClient && (Number(item.veiculo_id || 0) === 0 || isSelectedVehicle)) {
+          row.style.background = '#f3f9ff';
+        }
+
+        const anoText = [item.ano_fab, item.ano_mod].filter(Boolean).join('/');
+        row.innerHTML = `
+          <td>${item.cliente_id || ''}</td>
+          <td>${item.cliente_nome || ''}</td>
+          <td>${item.cpf_cnpj || ''}</td>
+          <td>${item.cidade || ''}</td>
+          <td>${item.uf || ''}</td>
+          <td>${item.veiculo_id || ''}</td>
+          <td>${item.placa || ''}</td>
+          <td>${item.marca || ''}</td>
+          <td>${item.modelo || ''}</td>
+          <td>${anoText || ''}</td>
+          <td>${item.km_atual || ''}</td>
+        `;
+
+        clientElements.body.appendChild(row);
+      });
+    }
+
+    async function loadClientVehicleGrid(query = '') {
+      if (!clientVehicleState.apiAvailable) {
+        clientState.gridItems = [];
+        renderClientsTable();
+        return;
+      }
+
+      const q = String(query || '').trim();
+      clientState.gridQuery = q;
+      const response = await fetch(`${vehiclesApiEndpoint}?action=grid&q=${encodeURIComponent(q)}`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao carregar grade de clientes e veículos.');
+      }
+
+      clientState.gridItems = Array.isArray(data.items) ? data.items : [];
+      renderClientsTable();
+    }
+
+    async function fetchClients() {
+      const response = await fetch(clientsApiEndpoint, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao listar clientes.');
+      }
+
+      clientState.items = Array.isArray(data.items) ? data.items : [];
+    }
+
+    async function saveClient() {
+      const payload = clientPayload();
+
+      if (!payload.nome) {
+        alert('Informe o nome do cliente antes de salvar.');
+        return;
+      }
+
+      if (!validateCpfCnpjField(true)) {
+        return;
+      }
+
+      const response = await fetch(clientsApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar cliente.');
+      }
+
+      clientState.selectedId = Number(data.id || payload.id || 0);
+      await fetchClients();
+      const selected = clientState.items.find((item) => Number(item.id) === Number(clientState.selectedId));
+      if (selected) {
+        fillClientForm(selected);
+        resetClientVehicleForm();
+        await fetchVehiclesByClient(Number(selected.id));
+      }
+      await loadClientVehicleGrid(clientState.gridQuery);
+      alert(data.message || 'Cliente salvo com sucesso.');
+    }
+
+    async function deleteClient() {
+      const id = Number(clientElements.id.value || 0);
+      if (!id) {
+        alert('Selecione um cliente para excluir.');
+        return;
+      }
+
+      const confirmDelete = confirm('Deseja realmente excluir este cliente?');
+      if (!confirmDelete) return;
+
+      const response = await fetch(clientsApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao excluir cliente.');
+      }
+
+      resetClientForm();
+      await fetchClients();
+      await loadClientVehicleGrid(clientState.gridQuery);
+      alert(data.message || 'Cliente excluido com sucesso.');
+    }
+
+    function bindClientEvents() {
+      clientElements.btnNovo.addEventListener('click', () => {
+        resetClientForm();
+      });
+
+      clientElements.cpf.addEventListener('input', () => {
+        clientElements.cpf.value = formatCpfCnpj(clientElements.cpf.value);
+      });
+
+      clientElements.cpf.addEventListener('blur', () => {
+        validateCpfCnpjField(true);
+      });
+
+      clientElements.cep.addEventListener('input', () => {
+        clientElements.cep.value = formatCep(clientElements.cep.value);
+        if (onlyDigits(clientElements.cep.value).length < 8) {
+          clientState.lastCepLookup = '';
+          return;
+        }
+        fetchAddressByCep(false).catch(() => {
+          // Sem alerta no input para não interromper a digitação.
+        });
+      });
+
+      clientElements.cep.addEventListener('blur', async () => {
+        await fetchAddressByCep(false);
+      });
+
+      clientElements.cep.addEventListener('keydown', async (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        await fetchAddressByCep(true);
+      });
+
+      clientElements.btnCep.addEventListener('click', async () => {
+        await fetchAddressByCep(true);
+      });
+
+      clientElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          await saveClient();
+        } catch (error) {
+          alert(error.message || 'Erro ao salvar cliente.');
+        }
+      });
+
+      clientElements.btnExcluir.addEventListener('click', async () => {
+        try {
+          await deleteClient();
+        } catch (error) {
+          alert(error.message || 'Erro ao excluir cliente.');
+        }
+      });
+
+      clientElements.btnAtualizar.addEventListener('click', async () => {
+        try {
+          await fetchClients();
+          await loadClientVehicleGrid(clientState.gridQuery);
+        } catch (error) {
+          alert(error.message || 'Erro ao atualizar lista de clientes.');
+        }
+      });
+
+      clientElements.body.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-client-id]');
+        if (!row) return;
+        const id = Number(row.dataset.clientId || 0);
+        const vehicleId = Number(row.dataset.vehicleId || 0);
+        const item = clientState.items.find((x) => Number(x.id) === id);
+        if (!item) return;
+        fillClientForm(item);
+        resetClientVehicleForm();
+        fetchVehiclesByClient(id).then(() => {
+          if (vehicleId > 0) {
+            const selectedVehicle = clientVehicleState.items.find((x) => Number(x.id) === vehicleId);
+            if (selectedVehicle) fillClientVehicleForm(selectedVehicle);
+          }
+          renderClientVehiclesTable();
+          renderClientsTable();
+        }).catch((error) => {
+          alert(error.message || 'Erro ao carregar veículos do cliente.');
+        });
+      });
+
+      clientElements.btnGridSearch.addEventListener('click', async () => {
+        try {
+          await loadClientVehicleGrid(clientElements.gridSearch.value);
+        } catch (error) {
+          alert(error.message || 'Erro ao pesquisar grade de clientes e veículos.');
+        }
+      });
+
+      clientElements.btnGridClear.addEventListener('click', async () => {
+        clientElements.gridSearch.value = '';
+        try {
+          await loadClientVehicleGrid('');
+        } catch (error) {
+          alert(error.message || 'Erro ao limpar pesquisa da grade.');
+        }
+      });
+
+      clientElements.gridSearch.addEventListener('keydown', async (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        try {
+          await loadClientVehicleGrid(clientElements.gridSearch.value);
+        } catch (error) {
+          alert(error.message || 'Erro ao pesquisar grade de clientes e veículos.');
+        }
+      });
+
+      clientVehicleElements.btnNovo.addEventListener('click', () => {
+        if (!Number(clientElements.id.value || 0)) {
+          alert('Selecione um cliente antes de iniciar o cadastro de veículo.');
+          return;
+        }
+        resetClientVehicleForm();
+      });
+
+      clientVehicleElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          await saveClientVehicle();
+        } catch (error) {
+          alert(error.message || 'Erro ao salvar veículo.');
+        }
+      });
+
+      clientVehicleElements.btnExcluir.addEventListener('click', async () => {
+        try {
+          await deleteClientVehicle();
+        } catch (error) {
+          alert(error.message || 'Erro ao excluir veículo.');
+        }
+      });
+
+      clientVehicleElements.placa.addEventListener('input', () => {
+        clientVehicleElements.placa.value = normalizePlate(clientVehicleElements.placa.value);
+      });
+
+      clientVehicleElements.placa.addEventListener('blur', async () => {
+        if (normalizePlate(clientVehicleElements.placa.value).length < 7) return;
+        try {
+          await consultVehicleByPlate(false);
+        } catch (error) {
+          // Sem alerta no blur para nao interromper o fluxo.
+        }
+      });
+
+      clientVehicleElements.btnConsultarPlaca.addEventListener('click', async () => {
+        try {
+          await consultVehicleByPlate(true);
+        } catch (error) {
+          alert(error.message || 'Erro ao consultar placa.');
+        }
+      });
+
+      clientVehicleElements.btnConsultarFipe.addEventListener('click', async () => {
+        try {
+          await consultVehicleByFipeLocal(true);
+        } catch (error) {
+          alert(error.message || 'Erro ao consultar FIPE local.');
+        }
+      });
+
+      clientVehicleElements.fipeAno.addEventListener('input', () => {
+        clientVehicleElements.fipeAno.value = onlyDigits(clientVehicleElements.fipeAno.value).slice(0, 5);
+      });
+
+      clientVehicleElements.body.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-id]');
+        if (!row) return;
+        const id = Number(row.dataset.id);
+        const item = clientVehicleState.items.find((x) => Number(x.id) === id);
+        if (!item) return;
+        fillClientVehicleForm(item);
+        renderClientVehiclesTable();
+      });
+
+      clientVehicleElements.btnFipeBuscar.addEventListener('click', async () => {
+        try {
+          await fetchFipeTable();
+        } catch (error) {
+          alert(error.message || 'Erro ao buscar tabela FIPE.');
+        }
+      });
+
+      clientVehicleElements.btnFipeLimpar.addEventListener('click', () => {
+        clientVehicleElements.fipeMarca.value = '';
+        clientVehicleElements.fipeModelo.value = '';
+        clientVehicleElements.fipeAno.value = '';
+        clientVehicleState.fipeItems = [];
+        clientVehicleElements.fipeBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Clique em Buscar FIPE para listar.</td></tr>';
+      });
+
+      clientVehicleElements.fipeBody.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-index]');
+        if (!row) return;
+        const index = Number(row.dataset.index);
+        const item = clientVehicleState.fipeItems[index];
+        if (!item) return;
+        applyFipeRowToVehicle(item);
+      });
+    }
+
+    async function initClients() {
+      try {
+        const ping = await fetch(`${clientsApiEndpoint}?action=ping`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        const pong = await ping.json();
+        clientState.apiAvailable = ping.ok && !!pong.ok;
+
+        const pingVehicles = await fetch(`${vehiclesApiEndpoint}?action=ping`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        const pongVehicles = await pingVehicles.json();
+        clientVehicleState.apiAvailable = pingVehicles.ok && !!pongVehicles.ok;
+
+        if (!clientState.apiAvailable) {
+          clientElements.body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#b00;">API de clientes indisponivel.</td></tr>';
+          return;
+        }
+
+        if (!clientVehicleState.apiAvailable) {
+          clientVehicleElements.body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#b00;">API de veículos indisponível.</td></tr>';
+        }
+
+        await fetchClients();
+        await loadClientVehicleGrid('');
+        await fetchFipeTable();
+      } catch (error) {
+        clientElements.body.innerHTML = '<tr><td colspan="11" style="text-align:center;color:#b00;">Nao foi possivel conectar API de clientes.</td></tr>';
+        clientVehicleElements.body.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#b00;">Nao foi possivel conectar API de veículos.</td></tr>';
+        clientVehicleElements.fipeBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#b00;">Nao foi possivel carregar tabela FIPE local.</td></tr>';
+      }
+    }
+
+    const suppliersApiEndpoint = 'api/fornecedores.php';
+    const supplierElements = {
+      id: document.getElementById('forn-id'),
+      tipo: document.getElementById('forn-tipo'),
+      cnpj: document.getElementById('forn-cnpj'),
+      razao: document.getElementById('forn-razao'),
+      fantasia: document.getElementById('forn-fantasia'),
+      ie: document.getElementById('forn-ie'),
+      contato: document.getElementById('forn-contato'),
+      telefone: document.getElementById('forn-telefone'),
+      celular: document.getElementById('forn-celular'),
+      email: document.getElementById('forn-email'),
+      cep: document.getElementById('forn-cep'),
+      logradouro: document.getElementById('forn-logradouro'),
+      numero: document.getElementById('forn-numero'),
+      bairro: document.getElementById('forn-bairro'),
+      cidade: document.getElementById('forn-cidade'),
+      uf: document.getElementById('forn-uf'),
+      ativo: document.getElementById('forn-ativo'),
+      body: document.getElementById('fornecedores-body'),
+      btnNovo: document.getElementById('btn-forn-novo'),
+      btnSalvar: document.getElementById('btn-forn-salvar'),
+      btnExcluir: document.getElementById('btn-forn-excluir'),
+      btnAtualizar: document.getElementById('btn-forn-atualizar'),
+      btnConsultarCnpj: document.getElementById('btn-forn-consultar-cnpj')
+    };
+
+    let supplierState = {
+      items: [],
+      selectedId: null,
+      apiAvailable: false
+    };
+
+    function resetSupplierForm() {
+      supplierElements.id.value = '';
+      supplierElements.tipo.value = 'J';
+      supplierElements.cnpj.value = '';
+      supplierElements.razao.value = '';
+      supplierElements.fantasia.value = '';
+      supplierElements.ie.value = '';
+      supplierElements.contato.value = '';
+      supplierElements.telefone.value = '';
+      supplierElements.celular.value = '';
+      supplierElements.email.value = '';
+      supplierElements.cep.value = '';
+      supplierElements.logradouro.value = '';
+      supplierElements.numero.value = '';
+      supplierElements.bairro.value = '';
+      supplierElements.cidade.value = '';
+      supplierElements.uf.value = '';
+      supplierElements.ativo.value = '1';
+      supplierState.selectedId = null;
+    }
+
+    function formatCnpj(value) {
+      return onlyDigits(value)
+        .slice(0, 14)
+        .replace(/(\d{2})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1.$2')
+        .replace(/(\d{3})(\d)/, '$1/$2')
+        .replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+    }
+
+    function supplierPayload() {
+      return {
+        id: Number(supplierElements.id.value || 0),
+        tipo_pessoa: supplierElements.tipo.value,
+        razao_social: supplierElements.razao.value.trim(),
+        nome_fantasia: supplierElements.fantasia.value.trim(),
+        cpf_cnpj: formatCnpj(supplierElements.cnpj.value),
+        ie: supplierElements.ie.value.trim(),
+        contato: supplierElements.contato.value.trim(),
+        telefone: supplierElements.telefone.value.trim(),
+        celular: supplierElements.celular.value.trim(),
+        email: supplierElements.email.value.trim(),
+        cep: formatCep(supplierElements.cep.value),
+        logradouro: supplierElements.logradouro.value.trim(),
+        numero: supplierElements.numero.value.trim(),
+        bairro: supplierElements.bairro.value.trim(),
+        cidade: supplierElements.cidade.value.trim(),
+        uf: supplierElements.uf.value.trim().toUpperCase(),
+        ativo: Number(supplierElements.ativo.value || 1)
+      };
+    }
+
+    function fillSupplierForm(item) {
+      if (!item) return;
+      supplierElements.id.value = item.id || '';
+      supplierElements.tipo.value = item.tipo_pessoa || 'J';
+      supplierElements.cnpj.value = item.cpf_cnpj || '';
+      supplierElements.razao.value = item.razao_social || '';
+      supplierElements.fantasia.value = item.nome_fantasia || '';
+      supplierElements.ie.value = item.ie || '';
+      supplierElements.contato.value = item.contato || '';
+      supplierElements.telefone.value = item.telefone || '';
+      supplierElements.celular.value = item.celular || '';
+      supplierElements.email.value = item.email || '';
+      supplierElements.cep.value = item.cep || '';
+      supplierElements.logradouro.value = item.logradouro || '';
+      supplierElements.numero.value = item.numero || '';
+      supplierElements.bairro.value = item.bairro || '';
+      supplierElements.cidade.value = item.cidade || '';
+      supplierElements.uf.value = item.uf || '';
+      supplierElements.ativo.value = String(item.ativo ?? '1');
+      supplierState.selectedId = Number(item.id);
+    }
+
+    function renderSuppliersTable() {
+      supplierElements.body.innerHTML = '';
+
+      if (!supplierState.items.length) {
+        supplierElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">Nenhum fornecedor cadastrado.</td></tr>';
+        return;
+      }
+
+      supplierState.items.forEach((item) => {
+        const row = document.createElement('tr');
+        row.dataset.id = String(item.id);
+        row.style.cursor = 'pointer';
+        if (Number(item.id) === Number(supplierState.selectedId)) {
+          row.style.background = '#f3f9ff';
+        }
+
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.razao_social || ''}</td>
+          <td>${item.cpf_cnpj || ''}</td>
+          <td>${item.telefone || item.celular || ''}</td>
+          <td>${item.cidade || ''}</td>
+          <td>${item.uf || ''}</td>
+          <td>${Number(item.ativo) === 1 ? 'Ativo' : 'Inativo'}</td>
+        `;
+        supplierElements.body.appendChild(row);
+      });
+    }
+
+    async function fetchSuppliers() {
+      const response = await fetch(suppliersApiEndpoint, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao listar fornecedores.');
+      }
+
+      supplierState.items = Array.isArray(data.items) ? data.items : [];
+      renderSuppliersTable();
+    }
+
+    async function saveSupplier() {
+      const payload = supplierPayload();
+
+      if (!payload.razao_social) {
+        alert('Informe a razão social antes de salvar.');
+        return;
+      }
+
+      const cnpjDigits = onlyDigits(payload.cpf_cnpj);
+      if (cnpjDigits && !validCnpj(cnpjDigits)) {
+        alert('CNPJ inválido.');
+        return;
+      }
+
+      const response = await fetch(suppliersApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar fornecedor.');
+      }
+
+      supplierState.selectedId = Number(data.id || payload.id || 0);
+      await fetchSuppliers();
+      const selected = supplierState.items.find((item) => Number(item.id) === Number(supplierState.selectedId));
+      if (selected) fillSupplierForm(selected);
+      alert(data.message || 'Fornecedor salvo com sucesso.');
+    }
+
+    async function deleteSupplier() {
+      const id = Number(supplierElements.id.value || 0);
+      if (!id) {
+        alert('Selecione um fornecedor para excluir.');
+        return;
+      }
+
+      if (!confirm('Deseja realmente excluir este fornecedor?')) return;
+
+      const response = await fetch(suppliersApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao excluir fornecedor.');
+      }
+
+      resetSupplierForm();
+      await fetchSuppliers();
+      alert(data.message || 'Fornecedor excluído com sucesso.');
+    }
+
+    async function consultCnpj() {
+      const cnpjDigits = onlyDigits(supplierElements.cnpj.value);
+      if (cnpjDigits.length !== 14 || !validCnpj(cnpjDigits)) {
+        alert('Informe um CNPJ válido para consulta.');
+        return;
+      }
+
+      try {
+        const response = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${cnpjDigits}`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+
+        const data = await response.json();
+        if (!response.ok || data.type === 'not_found') {
+          alert('CNPJ não encontrado na consulta externa.');
+          return;
+        }
+
+        supplierElements.razao.value = data.razao_social || supplierElements.razao.value;
+        supplierElements.fantasia.value = data.nome_fantasia || supplierElements.fantasia.value;
+        supplierElements.email.value = data.email || supplierElements.email.value;
+        supplierElements.telefone.value = data.ddd_telefone_1 || supplierElements.telefone.value;
+        supplierElements.cep.value = formatCep(data.cep || supplierElements.cep.value);
+        supplierElements.logradouro.value = data.logradouro || supplierElements.logradouro.value;
+        supplierElements.numero.value = data.numero || supplierElements.numero.value;
+        supplierElements.bairro.value = data.bairro || supplierElements.bairro.value;
+        supplierElements.cidade.value = data.municipio || supplierElements.cidade.value;
+        supplierElements.uf.value = data.uf || supplierElements.uf.value;
+      } catch (error) {
+        alert('Falha ao consultar CNPJ no serviço externo.');
+      }
+    }
+
+    function bindSupplierEvents() {
+      supplierElements.btnNovo.addEventListener('click', resetSupplierForm);
+      supplierElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          await saveSupplier();
+        } catch (error) {
+          alert(error.message || 'Erro ao salvar fornecedor.');
+        }
+      });
+
+      supplierElements.btnExcluir.addEventListener('click', async () => {
+        try {
+          await deleteSupplier();
+        } catch (error) {
+          alert(error.message || 'Erro ao excluir fornecedor.');
+        }
+      });
+
+      supplierElements.btnAtualizar.addEventListener('click', async () => {
+        try {
+          await fetchSuppliers();
+        } catch (error) {
+          alert(error.message || 'Erro ao atualizar fornecedores.');
+        }
+      });
+
+      supplierElements.btnConsultarCnpj.addEventListener('click', async () => {
+        await consultCnpj();
+      });
+
+      supplierElements.cnpj.addEventListener('input', () => {
+        supplierElements.cnpj.value = formatCnpj(supplierElements.cnpj.value);
+      });
+
+      supplierElements.cep.addEventListener('input', () => {
+        supplierElements.cep.value = formatCep(supplierElements.cep.value);
+      });
+
+      supplierElements.body.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-id]');
+        if (!row) return;
+        const id = Number(row.dataset.id);
+        const item = supplierState.items.find((x) => Number(x.id) === id);
+        if (!item) return;
+        fillSupplierForm(item);
+        renderSuppliersTable();
+      });
+    }
+
+    async function initSuppliers() {
+      try {
+        const ping = await fetch(`${suppliersApiEndpoint}?action=ping`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        const pong = await ping.json();
+        supplierState.apiAvailable = ping.ok && !!pong.ok;
+
+        if (!supplierState.apiAvailable) {
+          supplierElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#b00;">API de fornecedores indisponível.</td></tr>';
+          return;
+        }
+
+        await fetchSuppliers();
+      } catch (error) {
+        supplierElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#b00;">Não foi possível conectar API de fornecedores.</td></tr>';
+      }
+    }
+
+    const employeesApiEndpoint = 'api/funcionarios.php';
+    const employeeElements = {
+      id: document.getElementById('func-id'),
+      nome: document.getElementById('func-nome'),
+      cargo: document.getElementById('func-cargo'),
+      cpf: document.getElementById('func-cpf'),
+      email: document.getElementById('func-email'),
+      telefone: document.getElementById('func-telefone'),
+      celular: document.getElementById('func-celular'),
+      cep: document.getElementById('func-cep'),
+      logradouro: document.getElementById('func-logradouro'),
+      numero: document.getElementById('func-numero'),
+      complemento: document.getElementById('func-complemento'),
+      bairro: document.getElementById('func-bairro'),
+      cidade: document.getElementById('func-cidade'),
+      uf: document.getElementById('func-uf'),
+      observacao: document.getElementById('func-observacao'),
+      body: document.getElementById('funcionarios-body'),
+      btnNovo: document.getElementById('btn-func-novo'),
+      btnSalvar: document.getElementById('btn-func-salvar'),
+      btnExcluir: document.getElementById('btn-func-excluir'),
+      btnAtualizar: document.getElementById('btn-func-atualizar')
+    };
+
+    let employeeState = {
+      items: [],
+      selectedId: null,
+      apiAvailable: false
+    };
+
+    function resetEmployeeForm() {
+      employeeElements.id.value = '';
+      employeeElements.nome.value = '';
+      employeeElements.cargo.value = '';
+      employeeElements.cpf.value = '';
+      employeeElements.email.value = '';
+      employeeElements.telefone.value = '';
+      employeeElements.celular.value = '';
+      employeeElements.cep.value = '';
+      employeeElements.logradouro.value = '';
+      employeeElements.numero.value = '';
+      employeeElements.complemento.value = '';
+      employeeElements.bairro.value = '';
+      employeeElements.cidade.value = '';
+      employeeElements.uf.value = '';
+      employeeElements.observacao.value = '';
+      employeeState.selectedId = null;
+    }
+
+    function employeePayload() {
+      return {
+        id: Number(employeeElements.id.value || 0),
+        nome: employeeElements.nome.value.trim(),
+        cargo: employeeElements.cargo.value.trim(),
+        cpf: formatCpfCnpj(employeeElements.cpf.value.trim()),
+        email: employeeElements.email.value.trim(),
+        telefone: employeeElements.telefone.value.trim(),
+        celular: employeeElements.celular.value.trim(),
+        cep: formatCep(employeeElements.cep.value.trim()),
+        logradouro: employeeElements.logradouro.value.trim(),
+        numero: employeeElements.numero.value.trim(),
+        complemento: employeeElements.complemento.value.trim(),
+        bairro: employeeElements.bairro.value.trim(),
+        cidade: employeeElements.cidade.value.trim(),
+        uf: employeeElements.uf.value.trim().toUpperCase(),
+        observacao: employeeElements.observacao.value.trim()
+      };
+    }
+
+    function fillEmployeeForm(item) {
+      if (!item) return;
+      employeeElements.id.value = item.id || '';
+      employeeElements.nome.value = item.nome || '';
+      employeeElements.cargo.value = item.cargo || '';
+      employeeElements.cpf.value = item.cpf || '';
+      employeeElements.email.value = item.email || '';
+      employeeElements.telefone.value = item.telefone || '';
+      employeeElements.celular.value = item.celular || '';
+      employeeElements.cep.value = item.cep || '';
+      employeeElements.logradouro.value = item.logradouro || '';
+      employeeElements.numero.value = item.numero || '';
+      employeeElements.complemento.value = item.complemento || '';
+      employeeElements.bairro.value = item.bairro || '';
+      employeeElements.cidade.value = item.cidade || '';
+      employeeElements.uf.value = item.uf || '';
+      employeeElements.observacao.value = item.observacao || '';
+      employeeState.selectedId = Number(item.id);
+    }
+
+    function renderEmployeesTable() {
+      employeeElements.body.innerHTML = '';
+
+      if (!employeeState.items.length) {
+        employeeElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#888;">Nenhum funcionário cadastrado.</td></tr>';
+        return;
+      }
+
+      employeeState.items.forEach((item) => {
+        const row = document.createElement('tr');
+        row.dataset.id = String(item.id);
+        row.style.cursor = 'pointer';
+        if (Number(item.id) === Number(employeeState.selectedId)) {
+          row.style.background = '#f3f9ff';
+        }
+
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.nome || ''}</td>
+          <td>${item.cargo || ''}</td>
+          <td>${item.cpf || ''}</td>
+          <td>${item.celular || item.telefone || ''}</td>
+          <td>${item.cidade || ''}</td>
+          <td>${item.uf || ''}</td>
+        `;
+        employeeElements.body.appendChild(row);
+      });
+    }
+
+    async function fetchEmployees() {
+      const response = await fetch(employeesApiEndpoint, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao listar funcionários.');
+      }
+
+      employeeState.items = Array.isArray(data.items) ? data.items : [];
+      renderEmployeesTable();
+    }
+
+    async function saveEmployee() {
+      const payload = employeePayload();
+
+      if (!payload.nome) {
+        alert('Informe o nome do funcionário antes de salvar.');
+        return;
+      }
+
+      const cpfDigits = onlyDigits(payload.cpf);
+      if (cpfDigits && !validCpf(cpfDigits)) {
+        alert('CPF inválido.');
+        return;
+      }
+
+      const response = await fetch(employeesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar funcionário.');
+      }
+
+      employeeState.selectedId = Number(data.id || payload.id || 0);
+      await fetchEmployees();
+      const selected = employeeState.items.find((item) => Number(item.id) === Number(employeeState.selectedId));
+      if (selected) fillEmployeeForm(selected);
+      alert(data.message || 'Funcionário salvo com sucesso.');
+    }
+
+    async function deleteEmployee() {
+      const id = Number(employeeElements.id.value || 0);
+      if (!id) {
+        alert('Selecione um funcionário para excluir.');
+        return;
+      }
+
+      if (!confirm('Deseja realmente excluir este funcionário?')) return;
+
+      const response = await fetch(employeesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao excluir funcionário.');
+      }
+
+      resetEmployeeForm();
+      await fetchEmployees();
+      alert(data.message || 'Funcionário excluído com sucesso.');
+    }
+
+    async function fetchEmployeeAddressByCep() {
+      const cepDigits = onlyDigits(employeeElements.cep.value);
+      if (cepDigits.length !== 8) return;
+
+      try {
+        const response = await fetch(`https://viacep.com.br/ws/${cepDigits}/json/`, { method: 'GET' });
+        const data = await response.json();
+        if (!response.ok || data.erro) {
+          alert('CEP não encontrado.');
+          return;
+        }
+
+        employeeElements.cep.value = formatCep(cepDigits);
+        employeeElements.logradouro.value = data.logradouro || employeeElements.logradouro.value;
+        employeeElements.bairro.value = data.bairro || employeeElements.bairro.value;
+        employeeElements.cidade.value = data.localidade || employeeElements.cidade.value;
+        employeeElements.uf.value = data.uf || employeeElements.uf.value;
+      } catch (error) {
+        alert('Não foi possível consultar o CEP agora.');
+      }
+    }
+
+    function bindEmployeeEvents() {
+      employeeElements.btnNovo.addEventListener('click', resetEmployeeForm);
+      employeeElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          await saveEmployee();
+        } catch (error) {
+          alert(error.message || 'Erro ao salvar funcionário.');
+        }
+      });
+
+      employeeElements.btnExcluir.addEventListener('click', async () => {
+        try {
+          await deleteEmployee();
+        } catch (error) {
+          alert(error.message || 'Erro ao excluir funcionário.');
+        }
+      });
+
+      employeeElements.btnAtualizar.addEventListener('click', async () => {
+        try {
+          await fetchEmployees();
+        } catch (error) {
+          alert(error.message || 'Erro ao atualizar funcionários.');
+        }
+      });
+
+      employeeElements.cpf.addEventListener('input', () => {
+        employeeElements.cpf.value = formatCpfCnpj(employeeElements.cpf.value);
+      });
+
+      employeeElements.cep.addEventListener('input', () => {
+        employeeElements.cep.value = formatCep(employeeElements.cep.value);
+      });
+
+      employeeElements.cep.addEventListener('blur', async () => {
+        await fetchEmployeeAddressByCep();
+      });
+
+      employeeElements.body.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-id]');
+        if (!row) return;
+        const id = Number(row.dataset.id);
+        const item = employeeState.items.find((x) => Number(x.id) === id);
+        if (!item) return;
+        fillEmployeeForm(item);
+        renderEmployeesTable();
+      });
+    }
+
+    async function initEmployees() {
+      try {
+        const ping = await fetch(`${employeesApiEndpoint}?action=ping`, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+        const pong = await ping.json();
+        employeeState.apiAvailable = ping.ok && !!pong.ok;
+
+        if (!employeeState.apiAvailable) {
+          employeeElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#b00;">API de funcionários indisponível.</td></tr>';
+          return;
+        }
+
+        await fetchEmployees();
+      } catch (error) {
+        employeeElements.body.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#b00;">Não foi possível conectar API de funcionários.</td></tr>';
+      }
+    }
+
+    const vehiclePageElements = {
+      id: document.getElementById('vpg-id'),
+      tipo: document.getElementById('vpg-tipo'),
+      marca: document.getElementById('vpg-marca'),
+      linha: document.getElementById('vpg-linha'),
+      modelo: document.getElementById('vpg-modelo'),
+      search: document.getElementById('vpg-search'),
+      body: document.getElementById('vpg-body'),
+      fipeMarca: document.getElementById('vpg-fipe-marca'),
+      fipeModelo: document.getElementById('vpg-fipe-modelo'),
+      fipeAno: document.getElementById('vpg-fipe-ano'),
+      fipeBody: document.getElementById('vpg-fipe-body'),
+      btnNovo: document.getElementById('btn-vpg-novo'),
+      btnSalvar: document.getElementById('btn-vpg-salvar'),
+      btnExcluir: document.getElementById('btn-vpg-excluir'),
+      btnAtualizar: document.getElementById('btn-vpg-atualizar'),
+      btnSearch: document.getElementById('btn-vpg-search'),
+      btnClear: document.getElementById('btn-vpg-clear'),
+      btnFipeBuscar: document.getElementById('btn-vpg-fipe-buscar'),
+      btnFipeLimpar: document.getElementById('btn-vpg-fipe-limpar')
+    };
+
+    let vehiclePageState = {
+      items: [],
+      fipeItems: [],
+      selectedId: null,
+      query: ''
+    };
+
+    function resetVehiclePageForm() {
+      vehiclePageElements.id.value = '';
+      vehiclePageElements.tipo.value = 'CARRO';
+      vehiclePageElements.marca.value = '';
+      vehiclePageElements.linha.value = '';
+      vehiclePageElements.modelo.value = '';
+      vehiclePageState.selectedId = null;
+      renderVehiclePageTable();
+    }
+
+    function vehiclePagePayload() {
+      return {
+        id: Number(vehiclePageElements.id.value || 0),
+        tipo: vehiclePageElements.tipo.value,
+        marca: vehiclePageElements.marca.value.trim(),
+        linha: vehiclePageElements.linha.value.trim(),
+        modelo: vehiclePageElements.modelo.value.trim(),
+        cliente_id: null,
+        placa: '',
+        km_atual: 0,
+        ano_fab: 0,
+        ano_mod: 0,
+        cor: '',
+        combustivel: 'FLEX'
+      };
+    }
+
+    function fillVehiclePageForm(item) {
+      if (!item) return;
+      vehiclePageElements.id.value = item.id || '';
+      vehiclePageElements.tipo.value = item.tipo || 'CARRO';
+      vehiclePageElements.marca.value = item.marca || '';
+      vehiclePageElements.linha.value = item.linha || '';
+      vehiclePageElements.modelo.value = item.modelo || '';
+      vehiclePageState.selectedId = Number(item.id);
+    }
+
+    function renderVehiclePageTable() {
+      vehiclePageElements.body.innerHTML = '';
+      if (!vehiclePageState.items.length) {
+        vehiclePageElements.body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Nenhum veículo encontrado.</td></tr>';
+        return;
+      }
+
+      vehiclePageState.items.forEach((item) => {
+        const row = document.createElement('tr');
+        row.dataset.id = String(item.id);
+        row.style.cursor = 'pointer';
+        if (Number(item.id) === Number(vehiclePageState.selectedId)) {
+          row.style.background = '#f3f9ff';
+        }
+        row.innerHTML = `
+          <td>${item.id}</td>
+          <td>${item.tipo || ''}</td>
+          <td>${item.marca || ''}</td>
+          <td>${item.linha || ''}</td>
+          <td>${item.modelo || ''}</td>
+        `;
+        vehiclePageElements.body.appendChild(row);
+      });
+    }
+
+    async function fetchVehiclePageList(query = vehiclePageState.query) {
+      vehiclePageState.query = String(query || '').trim();
+      const response = await fetch(`${vehiclesApiEndpoint}?action=list_all&q=${encodeURIComponent(vehiclePageState.query)}&limit=400`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao listar veículos.');
+      }
+
+      vehiclePageState.items = Array.isArray(data.items) ? data.items : [];
+      renderVehiclePageTable();
+    }
+
+    async function saveVehiclePage() {
+      const payload = vehiclePagePayload();
+      if (!payload.marca || !payload.linha || !payload.modelo) {
+        alert('Informe marca, linha e modelo.');
+        return;
+      }
+
+      const response = await fetch(vehiclesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao salvar veículo.');
+      }
+
+      vehiclePageState.selectedId = Number(data.id || payload.id || 0);
+      await fetchVehiclePageList();
+      const selected = vehiclePageState.items.find((x) => Number(x.id) === Number(vehiclePageState.selectedId));
+      if (selected) fillVehiclePageForm(selected);
+      alert(data.message || 'Veículo salvo com sucesso.');
+    }
+
+    async function deleteVehiclePage() {
+      const id = Number(vehiclePageElements.id.value || 0);
+      if (!id) {
+        alert('Selecione um veículo para excluir.');
+        return;
+      }
+      if (!confirm('Deseja realmente excluir este veículo?')) return;
+
+      const response = await fetch(vehiclesApiEndpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json'
+        },
+        body: JSON.stringify({ action: 'delete', id })
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao excluir veículo.');
+      }
+
+      resetVehiclePageForm();
+      await fetchVehiclePageList();
+      alert(data.message || 'Veículo excluído com sucesso.');
+    }
+
+    function renderVehiclePageFipeTable() {
+      vehiclePageElements.fipeBody.innerHTML = '';
+      if (!vehiclePageState.fipeItems.length) {
+        vehiclePageElements.fipeBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Nenhum item FIPE encontrado.</td></tr>';
+        return;
+      }
+
+      vehiclePageState.fipeItems.forEach((item, index) => {
+        const row = document.createElement('tr');
+        row.dataset.index = String(index);
+        row.style.cursor = 'pointer';
+        row.innerHTML = `
+          <td>${item.codigo_fipe || ''}</td>
+          <td>${item.marca || ''}</td>
+          <td>${item.modelo || ''}</td>
+          <td>${item.ano_modelo || ''}</td>
+          <td>${item.combustivel || ''}</td>
+        `;
+        vehiclePageElements.fipeBody.appendChild(row);
+      });
+    }
+
+    async function fetchVehiclePageFipe() {
+      const marca = vehiclePageElements.fipeMarca.value.trim();
+      const modelo = vehiclePageElements.fipeModelo.value.trim();
+      const ano = Number(vehiclePageElements.fipeAno.value || 0);
+      const response = await fetch(`${vehiclesApiEndpoint}?action=fipe_list&marca=${encodeURIComponent(marca)}&modelo=${encodeURIComponent(modelo)}&ano=${encodeURIComponent(ano)}&limit=120`, {
+        method: 'GET',
+        headers: { 'Accept': 'application/json' }
+      });
+      const data = await response.json();
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || 'Falha ao buscar FIPE local.');
+      }
+      vehiclePageState.fipeItems = Array.isArray(data.items) ? data.items : [];
+      renderVehiclePageFipeTable();
+    }
+
+    function bindVehiclePageEvents() {
+      vehiclePageElements.btnNovo.addEventListener('click', resetVehiclePageForm);
+      vehiclePageElements.btnSalvar.addEventListener('click', async () => {
+        try {
+          await saveVehiclePage();
+        } catch (error) {
+          alert(error.message || 'Erro ao salvar veículo.');
+        }
+      });
+      vehiclePageElements.btnExcluir.addEventListener('click', async () => {
+        try {
+          await deleteVehiclePage();
+        } catch (error) {
+          alert(error.message || 'Erro ao excluir veículo.');
+        }
+      });
+      vehiclePageElements.btnAtualizar.addEventListener('click', async () => {
+        try {
+          await fetchVehiclePageList(vehiclePageElements.search.value);
+        } catch (error) {
+          alert(error.message || 'Erro ao atualizar veículos.');
+        }
+      });
+
+      vehiclePageElements.btnSearch.addEventListener('click', async () => {
+        try {
+          await fetchVehiclePageList(vehiclePageElements.search.value);
+        } catch (error) {
+          alert(error.message || 'Erro ao pesquisar veículos.');
+        }
+      });
+      vehiclePageElements.btnClear.addEventListener('click', async () => {
+        vehiclePageElements.search.value = '';
+        try {
+          await fetchVehiclePageList('');
+        } catch (error) {
+          alert(error.message || 'Erro ao limpar pesquisa.');
+        }
+      });
+      vehiclePageElements.search.addEventListener('keydown', async (event) => {
+        if (event.key !== 'Enter') return;
+        event.preventDefault();
+        try {
+          await fetchVehiclePageList(vehiclePageElements.search.value);
+        } catch (error) {
+          alert(error.message || 'Erro ao pesquisar veículos.');
+        }
+      });
+
+      vehiclePageElements.fipeAno.addEventListener('input', () => {
+        vehiclePageElements.fipeAno.value = onlyDigits(vehiclePageElements.fipeAno.value).slice(0, 5);
+      });
+
+      vehiclePageElements.btnFipeBuscar.addEventListener('click', async () => {
+        try {
+          await fetchVehiclePageFipe();
+        } catch (error) {
+          alert(error.message || 'Erro ao buscar FIPE local.');
+        }
+      });
+      vehiclePageElements.btnFipeLimpar.addEventListener('click', () => {
+        vehiclePageElements.fipeMarca.value = '';
+        vehiclePageElements.fipeModelo.value = '';
+        vehiclePageElements.fipeAno.value = '';
+        vehiclePageState.fipeItems = [];
+        vehiclePageElements.fipeBody.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#888;">Clique em Buscar FIPE para listar.</td></tr>';
+      });
+
+      vehiclePageElements.body.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-id]');
+        if (!row) return;
+        const id = Number(row.dataset.id);
+        const item = vehiclePageState.items.find((x) => Number(x.id) === id);
+        if (!item) return;
+        fillVehiclePageForm(item);
+        renderVehiclePageTable();
+      });
+
+      vehiclePageElements.fipeBody.addEventListener('click', (event) => {
+        const row = event.target.closest('tr[data-index]');
+        if (!row) return;
+        const idx = Number(row.dataset.index);
+        const item = vehiclePageState.fipeItems[idx];
+        if (!item) return;
+        vehiclePageElements.tipo.value = 'CARRO';
+        vehiclePageElements.marca.value = item.marca || vehiclePageElements.marca.value;
+        vehiclePageElements.modelo.value = item.modelo || vehiclePageElements.modelo.value;
+        if (!vehiclePageElements.linha.value) {
+          vehiclePageElements.linha.value = item.modelo || '';
+        }
+      });
+    }
+
+    async function initVehiclePage() {
+      try {
+        await fetchVehiclePageList('');
+        await fetchVehiclePageFipe();
+      } catch (error) {
+        vehiclePageElements.body.innerHTML = '<tr><td colspan="5" style="text-align:center;color:#b00;">Não foi possível carregar dados da página de veículos.</td></tr>';
+      }
+    }
+
+    bindClientEvents();
+    initClients();
+
+    bindVehiclePageEvents();
+    initVehiclePage();
+
+    bindSupplierEvents();
+    initSuppliers();
+
+    bindEmployeeEvents();
+    initEmployees();
+
+    initBudget();
+  </script>
+</body>
+</html>

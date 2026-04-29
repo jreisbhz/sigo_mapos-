@@ -1,0 +1,837 @@
+﻿<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAPOS - Oficina J.Reis</title>
+  <style>
+    :root {
+      --primary: #3c8dbc;
+      --primary-dark: #367fa9;
+      --success: #00a65a;
+      --warning: #f39c12;
+      --danger: #dd4b39;
+      --bg: #ecf0f5;
+      --card: #ffffff;
+      --text: #444;
+      --muted: #777;
+      --border: #d2d6de;
+      --sidebar: #222d32;
+      --sidebar-hover: #1e282c;
+      --sidebar-active: #1a2226;
+      --sidebar-text: #b8c7ce;
+      --sidebar-head: #4b646f;
+      --radius: 4px;
+      --shadow: 0 1px 1px rgba(0, 0, 0, 0.1);
+      --font: "Source Sans Pro", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      grid-template-rows: 50px 1fr;
+      grid-template-areas:
+        "top top"
+        "side main";
+    }
+
+    .topbar {
+      grid-area: top;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      box-shadow: var(--shadow);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    .logo b { font-weight: 800; }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #fff;
+    }
+
+    .bg-success { background: var(--success); }
+    .bg-warning { background: var(--warning); }
+    .bg-danger { background: var(--danger); }
+
+    .sidebar {
+      grid-area: side;
+      background: var(--sidebar);
+      color: var(--sidebar-text);
+      overflow-y: auto;
+    }
+
+    .user-panel {
+      padding: 14px 16px;
+      border-bottom: 1px solid rgba(255,255,255,.05);
+      font-size: 14px;
+    }
+
+    .user-panel .name {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .menu-title {
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--sidebar-head);
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    .menu {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu li a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--sidebar-text);
+      text-decoration: none;
+      padding: 10px 14px;
+      border-left: 3px solid transparent;
+      font-size: 14px;
+    }
+
+    .menu li a:hover {
+      background: var(--sidebar-hover);
+      color: #fff;
+    }
+
+    .menu li a.active {
+      background: var(--sidebar-active);
+      border-left-color: var(--primary);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .menu small {
+      color: #8aa4af;
+      font-size: 12px;
+    }
+
+    .content {
+      grid-area: main;
+      padding: 16px;
+      overflow: auto;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .page-title {
+      margin: 0;
+      font-size: 24px;
+      font-weight: 300;
+      color: #2b2b2b;
+    }
+
+    .breadcrumbs {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 3px;
+      font-size: 13px;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background .15s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary-dark);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-default {
+      background: #f4f4f4;
+      border-color: #ddd;
+      color: #444;
+    }
+
+    .btn-default:hover { background: #e7e7e7; }
+
+    .btn-success {
+      background: var(--success);
+      border-color: #008d4c;
+      color: #fff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .col-3 { grid-column: span 3; }
+    .col-4 { grid-column: span 4; }
+    .col-6 { grid-column: span 6; }
+    .col-8 { grid-column: span 8; }
+    .col-12 { grid-column: span 12; }
+
+    .small-box {
+      border-radius: var(--radius);
+      color: #fff;
+      padding: 14px;
+      position: relative;
+      box-shadow: var(--shadow);
+      min-height: 104px;
+    }
+
+    .small-box h3 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1;
+    }
+
+    .small-box p {
+      margin: 8px 0 0;
+      font-size: 14px;
+    }
+
+    .bg-aqua { background: #00c0ef; }
+    .bg-green { background: #00a65a; }
+    .bg-yellow { background: #f39c12; }
+    .bg-red { background: #dd4b39; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .card-header {
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .card-body {
+      padding: 12px;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(90px, 1fr));
+      gap: 10px;
+      align-items: end;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .form-group label {
+      font-size: 13px;
+      color: #555;
+      font-weight: 600;
+    }
+
+    .input, .select {
+      height: 34px;
+      border: 1px solid #d2d6de;
+      border-radius: 3px;
+      padding: 6px 10px;
+      font-size: 13px;
+      color: #555;
+      background: #fff;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 880px;
+    }
+
+    thead th {
+      background: #f9fafc;
+      color: #444;
+      text-align: left;
+      border-bottom: 2px solid #f4f4f4;
+      padding: 10px 8px;
+      white-space: nowrap;
+    }
+
+    tbody td {
+      border-top: 1px solid #f4f4f4;
+      padding: 10px 8px;
+      white-space: nowrap;
+      color: #555;
+    }
+
+    tbody tr:hover td { background: #f9fcff; }
+
+    .label {
+      display: inline-block;
+      padding: 3px 7px;
+      border-radius: 10px;
+      font-size: 12px;
+      color: #fff;
+      line-height: 1.2;
+    }
+
+    .label-warning { background: var(--warning); }
+    .label-primary { background: var(--primary); }
+    .label-success { background: var(--success); }
+
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+    }
+
+    .kpi {
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px;
+      background: #fafafa;
+    }
+
+    .kpi .name {
+      color: #888;
+      font-size: 12px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .kpi .value {
+      font-size: 22px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+
+    .split-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .compact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(120px, 1fr));
+      gap: 10px;
+    }
+
+    .totals-list {
+      display: grid;
+      gap: 8px;
+    }
+
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #f0f2f5;
+      padding-bottom: 6px;
+      font-size: 13px;
+      color: #555;
+    }
+
+    .totals-row strong {
+      font-size: 16px;
+      color: #333;
+    }
+
+    .footer {
+      margin-top: 14px;
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    @media (max-width: 1100px) {
+      .col-3, .col-4, .col-6, .col-8 { grid-column: span 12; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+      .kpis { grid-template-columns: repeat(2, 1fr); }
+      .split-grid { grid-template-columns: 1fr; }
+      .compact-grid { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+    }
+
+    @media (max-width: 800px) {
+      .layout {
+        grid-template-columns: 1fr;
+        grid-template-rows: 50px auto 1fr;
+        grid-template-areas:
+          "top"
+          "side"
+          "main";
+      }
+      .sidebar { max-height: 260px; }
+      .page-title { font-size: 21px; }
+      .kpis { grid-template-columns: 1fr; }
+      .filter-grid { grid-template-columns: 1fr; }
+      .compact-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <header class="topbar">
+      <div class="logo"><b>MA</b>POS | Oficina J.Reis</div>
+      <div class="top-actions">
+        <span>OS abertas <span class="badge bg-warning">12</span></span>
+        <span>Hoje <span class="badge bg-success">R$ 2.430,00</span></span>
+        <span>Usuário: Admin</span>
+      </div>
+    </header>
+
+    <aside class="sidebar">
+      <div class="user-panel">
+        <div class="name">Mecânica J.Reis</div>
+        <div>Status: Online</div>
+      </div>
+
+      <div class="menu-title">Navegação</div>
+      <ul class="menu">
+        <li><a href="#" class="active" data-view="dashboard">Dashboard <small>Resumo</small></a></li>
+        <li><a href="#">Ordem de Serviço <small>OS</small></a></li>
+        <li><a href="#" data-view="orcamentos">Orçamentos <small>Pré-OS</small></a></li>
+        <li><a href="#">Clientes <small>Cadastro</small></a></li>
+        <li><a href="#">Veículos <small>Frota</small></a></li>
+        <li><a href="#">Produtos/Peças <small>Estoque</small></a></li>
+        <li><a href="#">Serviços <small>Tabela</small></a></li>
+      </ul>
+
+      <div class="menu-title">Financeiro</div>
+      <ul class="menu">
+        <li><a href="#">Contas a Receber <small>Fluxo</small></a></li>
+        <li><a href="#">Contas a Pagar <small>Fluxo</small></a></li>
+        <li><a href="#">Caixa <small>Movimento</small></a></li>
+        <li><a href="#">Relatórios <small>Gerenciais</small></a></li>
+      </ul>
+
+      <div class="menu-title">Configurações</div>
+      <ul class="menu">
+        <li><a href="#">Funcionários</a></li>
+        <li><a href="#">Fornecedores</a></li>
+        <li><a href="#">Tabela FIPE</a></li>
+      </ul>
+    </aside>
+
+    <main class="content">
+      <div id="view-dashboard" class="page-view active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <div class="breadcrumbs">Início / Painel / Visão geral</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary">Nova OS</button>
+            <button class="btn btn-success">Novo Orçamento</button>
+            <button class="btn btn-default">Atualizar</button>
+          </div>
+        </div>
+
+        <section class="row">
+          <div class="col-3">
+            <div class="small-box bg-aqua">
+              <h3>12</h3>
+              <p>Ordens em andamento</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-green">
+              <h3>R$ 18.940</h3>
+              <p>Faturamento no mês</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-yellow">
+              <h3>7</h3>
+              <p>Veículos aguardando peça</p>
+            </div>
+          </div>
+          <div class="col-3">
+            <div class="small-box bg-red">
+              <h3>3</h3>
+              <p>OS críticas hoje</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="row">
+          <div class="col-8">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Ordens de Serviço Recentes</h2>
+                <button class="btn btn-default">Ver Todas</button>
+              </div>
+              <div class="card-body">
+                <div class="filter-grid">
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="select">
+                      <option>Todas</option>
+                      <option>Em andamento</option>
+                      <option>Aguardando peça</option>
+                      <option>Concluída</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Placa</label>
+                    <input class="input" placeholder="ABC1D23" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cliente</label>
+                    <input class="input" placeholder="Nome do cliente" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data inicial</label>
+                    <input class="input" placeholder="dd/mm/aaaa" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data final</label>
+                    <input class="input" placeholder="dd/mm/aaaa" />
+                  </div>
+                  <div class="form-group">
+                    <button class="btn btn-primary" style="margin-top: 22px;">Filtrar</button>
+                  </div>
+                </div>
+
+                <div class="table-wrap" style="margin-top: 12px;">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>OS</th>
+                        <th>Data</th>
+                        <th>Cliente</th>
+                        <th>Veículo</th>
+                        <th>Placa</th>
+                        <th>Status</th>
+                        <th style="text-align:right;">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>#2451</td>
+                        <td>28/04/2026</td>
+                        <td>Expressa Veículos</td>
+                        <td>Astra 2.0</td>
+                        <td>JMD-1241</td>
+                        <td><span class="label label-warning">Aguardando peça</span></td>
+                        <td style="text-align:right;">R$ 1.240,00</td>
+                      </tr>
+                      <tr>
+                        <td>#2450</td>
+                        <td>28/04/2026</td>
+                        <td>Transportadora Minas</td>
+                        <td>Sprinter 313</td>
+                        <td>QWE-3F22</td>
+                        <td><span class="label label-primary">Em andamento</span></td>
+                        <td style="text-align:right;">R$ 2.080,00</td>
+                      </tr>
+                      <tr>
+                        <td>#2448</td>
+                        <td>27/04/2026</td>
+                        <td>João Carlos</td>
+                        <td>Gol G5</td>
+                        <td>HJK-9820</td>
+                        <td><span class="label label-success">Concluída</span></td>
+                        <td style="text-align:right;">R$ 780,00</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-4">
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Indicadores do Dia</h2>
+              </div>
+              <div class="card-body">
+                <div class="kpis">
+                  <div class="kpi">
+                    <div class="name">Entradas</div>
+                    <div class="value">19</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Saídas</div>
+                    <div class="value">11</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Ticket Médio</div>
+                    <div class="value">R$ 812</div>
+                  </div>
+                  <div class="kpi">
+                    <div class="name">Tempo Médio</div>
+                    <div class="value">2,4 dias</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Atalhos</h2>
+              </div>
+              <div class="card-body" style="display: grid; gap: 8px;">
+                <button class="btn btn-default">Cadastrar Cliente</button>
+                <button class="btn btn-default">Cadastrar Veículo</button>
+                <button class="btn btn-default">Lançar Peça no Estoque</button>
+                <button class="btn btn-default">Gerar Relatório Financeiro</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div id="view-orcamentos" class="page-view">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Orçamentos</h1>
+            <div class="breadcrumbs">Início / Orçamentos / Novo orçamento</div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-success">Salvar Orçamento</button>
+            <button class="btn btn-primary">Converter em OS</button>
+            <button class="btn btn-default">Imprimir</button>
+          </div>
+        </div>
+
+        <div class="split-grid">
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Dados do Orçamento</h2>
+              </div>
+              <div class="card-body">
+                <div class="compact-grid">
+                  <div class="form-group">
+                    <label>Nº Orçamento</label>
+                    <input class="input" value="ORC-00068" />
+                  </div>
+                  <div class="form-group">
+                    <label>Data</label>
+                    <input class="input" value="28/04/2026" />
+                  </div>
+                  <div class="form-group">
+                    <label>Cliente</label>
+                    <input class="input" value="Expressa Veículos" />
+                  </div>
+                  <div class="form-group">
+                    <label>Placa</label>
+                    <input class="input" value="JMD-1241" />
+                  </div>
+                  <div class="form-group">
+                    <label>Modelo</label>
+                    <input class="input" value="Astra 2.0" />
+                  </div>
+                  <div class="form-group">
+                    <label>KM Entrada</label>
+                    <input class="input" value="56.842" />
+                  </div>
+                  <div class="form-group">
+                    <label>Status</label>
+                    <select class="select">
+                      <option selected>ORCAMENTO</option>
+                      <option>AGUARDANDO</option>
+                      <option>EM_ANDAMENTO</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label>Mecânico</label>
+                    <input class="input" value="Carlos Henrique" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Peças e Serviços</h2>
+                <div class="actions">
+                  <button class="btn btn-default">Adicionar Serviço</button>
+                  <button class="btn btn-default">Adicionar Peça</button>
+                </div>
+              </div>
+              <div class="card-body">
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Tipo</th>
+                        <th>Descrição</th>
+                        <th>Qtd</th>
+                        <th style="text-align:right;">Valor Unitário</th>
+                        <th style="text-align:right;">Desconto %</th>
+                        <th style="text-align:right;">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td>1</td>
+                        <td>Serviço</td>
+                        <td>Troca de junta do cabeçote</td>
+                        <td>1</td>
+                        <td style="text-align:right;">R$ 450,00</td>
+                        <td style="text-align:right;">0,00</td>
+                        <td style="text-align:right;">R$ 450,00</td>
+                      </tr>
+                      <tr>
+                        <td>2</td>
+                        <td>Peça</td>
+                        <td>Kit de juntas do motor</td>
+                        <td>1</td>
+                        <td style="text-align:right;">R$ 220,00</td>
+                        <td style="text-align:right;">5,00</td>
+                        <td style="text-align:right;">R$ 209,00</td>
+                      </tr>
+                      <tr>
+                        <td>3</td>
+                        <td>Peça</td>
+                        <td>Óleo de motor 5W30</td>
+                        <td>4</td>
+                        <td style="text-align:right;">R$ 39,90</td>
+                        <td style="text-align:right;">0,00</td>
+                        <td style="text-align:right;">R$ 159,60</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <div class="card">
+              <div class="card-header">
+                <h2 class="card-title">Totais do Orçamento</h2>
+              </div>
+              <div class="card-body">
+                <div class="totals-list">
+                  <div class="totals-row"><span>Total Serviços</span><span>R$ 450,00</span></div>
+                  <div class="totals-row"><span>Total Peças</span><span>R$ 379,60</span></div>
+                  <div class="totals-row"><span>Descontos</span><span>- R$ 11,00</span></div>
+                  <div class="totals-row"><span>Mão de Obra</span><span>R$ 140,00</span></div>
+                  <div class="totals-row"><strong>Total Geral</strong><strong>R$ 958,60</strong></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-top: 14px;">
+              <div class="card-header">
+                <h2 class="card-title">Observações</h2>
+              </div>
+              <div class="card-body">
+                <div class="form-group">
+                  <label>Observação interna</label>
+                  <textarea class="input" style="height: 120px; resize: vertical;">Cliente autorizou iniciar após aprovação da peça.</textarea>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Sistema Licenciado para Mecanica J.Reis | Layout inspirado no padrão MAPOS
+      </div>
+    </main>
+  </div>
+  <script>
+    const sideLinks = document.querySelectorAll('.menu a[data-view]');
+    const views = {
+      dashboard: document.getElementById('view-dashboard'),
+      orcamentos: document.getElementById('view-orcamentos')
+    };
+
+    sideLinks.forEach((link) => {
+      link.addEventListener('click', (event) => {
+        event.preventDefault();
+        const target = link.dataset.view;
+        if (!views[target]) return;
+
+        sideLinks.forEach((item) => item.classList.remove('active'));
+        link.classList.add('active');
+
+        Object.values(views).forEach((panel) => panel.classList.remove('active'));
+        views[target].classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>

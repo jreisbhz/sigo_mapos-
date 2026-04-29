@@ -1,0 +1,14 @@
+﻿USE oficina_mecanica;
+
+ALTER TABLE veiculos
+  MODIFY cliente_id INT NULL,
+  MODIFY placa VARCHAR(8) NULL,
+  ADD COLUMN IF NOT EXISTS tipo VARCHAR(20) NOT NULL DEFAULT 'CARRO' AFTER placa,
+  ADD COLUMN IF NOT EXISTS linha VARCHAR(120) NULL AFTER marca,
+  ADD COLUMN IF NOT EXISTS motorizacao VARCHAR(120) NULL AFTER modelo,
+  ADD COLUMN IF NOT EXISTS cilindrada VARCHAR(60) NULL AFTER motorizacao,
+  ADD COLUMN IF NOT EXISTS qtd_cilindros SMALLINT NULL AFTER cilindrada;
+
+UPDATE veiculos
+SET tipo = COALESCE(NULLIF(tipo, ''), 'CARRO')
+WHERE tipo IS NULL OR tipo = '';
